@@ -46,7 +46,7 @@ export default function SidebarContent() {
       <SidebarMenu className="flex-1 p-2">
         {navItems.map((item) => (
           <SidebarMenuItem key={item.href}>
-            <Link href={item.href} passHref legacyBehavior>
+            <Link href={item.href}>
               <SidebarMenuButton
                 isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
@@ -74,7 +74,7 @@ export default function SidebarContent() {
             <span className="text-xs text-sidebar-foreground/70">{astronaut.role}</span>
           </div>
         </div>
-        <Link href="/login" passHref legacyBehavior>
+        <Link href="/login">
           <Button variant="ghost" className="w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
               <LogOut className="h-4 w-4" />
               <span className="group-data-[collapsible=icon]:hidden">Logout</span>
