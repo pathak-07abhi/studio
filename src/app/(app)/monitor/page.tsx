@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function MonitorPage() {
-  const [hasCameraPermission, setHasCameraPermission] = useState(true);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isRecording, setIsRecording] = useState(true);
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
@@ -83,7 +83,7 @@ export default function MonitorPage() {
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
                 <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
-                {!hasCameraPermission && (
+                {hasCameraPermission === false && (
                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                         <Alert variant="destructive" className="w-4/5">
                             <VideoOff className="h-4 w-4" />
