@@ -49,11 +49,8 @@ export default function MonitorPage() {
             interact: false,
         });
 
-        try {
-            wavesurferRef.current.load(stream);
-        } catch(e) {
-            console.error('WaveSurfer load error:', e)
-        }
+        // wavesurfer.js can load a MediaStream object directly
+        wavesurferRef.current.load(stream);
     }
   };
 
@@ -253,7 +250,7 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted={!isAudioOn} />
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
               {hasCameraPermission === false && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <Alert variant="destructive" className="w-4/5">
