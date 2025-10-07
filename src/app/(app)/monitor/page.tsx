@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PauseCircle, PlayCircle, Mic, Video, VideoOff, MicOff, Download } from "lucide-react";
+import { PauseCircle, PlayCircle, Mic, Video, VideoOff, MicOff, Download, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -15,97 +16,166 @@ export default function MonitorPage() {
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
   const [lastRecordingUrl, setLastRecordingUrl] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<DetectEmotionOutput | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
   const { toast } = useToast();
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Media Devices Not Supported",
-          description: "Your browser does not support camera access.",
-        });
+  const getCameraStream = async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setHasCameraPermission(false);
+      toast({
+        variant: "destructive",
+        title: "Media Devices Not Supported",
+        description: "Your browser does not support camera access.",
+      });
+      return null;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      return stream;
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      setHasCameraPermission(false);
+      toast({
+        variant: "destructive",
+        title: "Camera Access Denied",
+        description: "Please enable camera permissions in your browser settings to use this feature.",
+      });
+      return null;
+    }
+  };
+
+  const setupMediaRecorder = (stream: MediaStream) => {
+    mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    mediaRecorderRef.current.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        recordedChunksRef.current.push(event.data);
+      }
+    };
+    mediaRecorderRef.current.onstop = () => {
+      const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      setLastRecordingUrl(url);
+      recordedChunksRef.current = [];
+      toast({
+        title: "Recording Stopped",
+        description: "Your video has been recorded and is ready for download.",
+      });
+    };
+  };
+  
+  const blobToDataUrl = (blob: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+  }
+
+  const performAnalysis = async () => {
+    if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording" || isAnalyzing) {
         return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+    }
+    
+    setIsAnalyzing(true);
+    
+    const tempRecorder = new MediaRecorder(mediaRecorderRef.current.stream, { mimeType: 'video/webm' });
+    const chunks: Blob[] = [];
+    tempRecorder.ondataavailable = e => chunks.push(e.data);
+    tempRecorder.onstop = async () => {
+        const videoBlob = new Blob(chunks, { type: 'video/webm' });
+        try {
+            const videoDataUri = await blobToDataUrl(videoBlob);
+            const result = await detectEmotion({ videoDataUri: videoDataUri });
+            setAnalysis(result);
+        } catch (error) {
+            console.error("Analysis failed:", error);
+            toast({
+                variant: "destructive",
+                title: "Analysis Failed",
+                description: "Could not analyze the video stream.",
+            });
+        } finally {
+            setIsAnalyzing(false);
         }
+    };
+    
+    tempRecorder.start();
+    setTimeout(() => tempRecorder.stop(), 2000); // Analyze a 2-second clip
+  };
 
-        // Setup MediaRecorder
-        mediaRecorderRef.current = new MediaRecorder(stream);
-        mediaRecorderRef.current.ondataavailable = (event) => {
-          if (event.data.size > 0) {
-            recordedChunksRef.current.push(event.data);
-          }
-        };
-        mediaRecorderRef.current.onstop = () => {
-          const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
-          const url = URL.createObjectURL(blob);
-          setLastRecordingUrl(url);
-          recordedChunksRef.current = [];
-          toast({
-            title: "Recording Stopped",
-            description: "Your video has been recorded and is ready for download.",
-          });
-        };
-
-      } catch (error) {
-        console.error("Error accessing camera:", error);
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Camera Access Denied",
-          description: "Please enable camera permissions in your browser settings to use this feature.",
-        });
+  useEffect(() => {
+    const initialize = async () => {
+      const stream = await getCameraStream();
+      if (stream) {
+        setupMediaRecorder(stream);
       }
     };
-
-    getCameraPermission();
-
-    // Clean up the stream when the component unmounts
+    initialize();
     return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+      if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+      }
     };
-  }, [toast]);
+  }, []);
 
   const toggleRecording = () => {
     if (mediaRecorderRef.current) {
       if (isRecording) {
         mediaRecorderRef.current.stop();
+        if (analysisIntervalRef.current) {
+            clearInterval(analysisIntervalRef.current);
+            analysisIntervalRef.current = null;
+        }
       } else {
         recordedChunksRef.current = [];
         setLastRecordingUrl(null);
         mediaRecorderRef.current.start();
+        // Start analysis loop
+        analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
+        performAnalysis(); // initial analysis
       }
       setIsRecording(!isRecording);
     }
   };
 
   const toggleVideo = () => {
-      if(videoRef.current?.srcObject){
-          const stream = videoRef.current.srcObject as MediaStream;
-          stream.getVideoTracks().forEach(track => track.enabled = !isVideoOn);
-          setIsVideoOn(!isVideoOn);
-      }
+    if (videoRef.current?.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getVideoTracks().forEach(track => track.enabled = !isVideoOn);
+      setIsVideoOn(!isVideoOn);
+    }
   }
 
   const toggleAudio = () => {
-    if(videoRef.current?.srcObject){
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getAudioTracks().forEach(track => track.enabled = !isAudioOn);
-        setIsAudioOn(!isAudioOn);
+    if (videoRef.current?.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getAudioTracks().forEach(track => track.enabled = !isAudioOn);
+      setIsAudioOn(!isAudioOn);
     }
+  }
+  
+  const getProgressColor = (label: string) => {
+    const lowerCaseLabel = label.toLowerCase();
+    if (lowerCaseLabel === 'anxiety' || lowerCaseLabel === 'stress' || lowerCaseLabel === 'fatigue' || lowerCaseLabel === 'sad') {
+        return "[&>div]:bg-destructive";
+    }
+    return "";
   }
 
   return (
@@ -117,37 +187,36 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
-                {hasCameraPermission === false && (
-                     <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                        <Alert variant="destructive" className="w-4/5">
-                            <VideoOff className="h-4 w-4" />
-                            <AlertTitle>Camera Access Required</AlertTitle>
-                            <AlertDescription>
-                                Please grant camera permissions to view the live feed.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                )}
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
+              {hasCameraPermission === false && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <Alert variant="destructive" className="w-4/5">
+                    <VideoOff className="h-4 w-4" />
+                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertDescription>
+                      Please grant camera permissions to view the live feed.
+                    </AlertDescription>
+                  </Alert>
+                </div>
+              )}
               <div className="absolute bottom-4 left-4 flex gap-2">
                 {isRecording && <Badge variant="destructive">RECORDING</Badge>}
-                <Badge variant="secondary">02:17</Badge>
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Button variant="outline" onClick={toggleVideo}>
-                    {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
-                    {isVideoOn ? "Video On" : "Video Off"}
+                  {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
+                  {isVideoOn ? "Video On" : "Video Off"}
                 </Button>
                 <Button variant="outline" onClick={toggleAudio}>
-                    {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
-                    {isAudioOn ? "Audio On" : "Audio Off"}
+                  {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
+                  {isAudioOn ? "Audio On" : "Audio Off"}
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording}>
-                    {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
+                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording} disabled={hasCameraPermission === false}>
+                  {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
                 </Button>
                 {lastRecordingUrl && (
                   <Button asChild variant="outline">
@@ -165,8 +234,9 @@ export default function MonitorPage() {
 
       <div className="lg:col-span-1">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Real-time Analysis</CardTitle>
+            {isAnalyzing && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
           </CardHeader>
           <CardContent className="space-y-6">
             <div>
@@ -183,34 +253,21 @@ export default function MonitorPage() {
                 Emotion Detection
               </h3>
               <div className="space-y-3">
-                <div>
-                  <div className="mb-1 flex justify-between text-sm">
-                    <span>Calm</span>
-                    <span>75%</span>
-                  </div>
-                  <Progress value={75} />
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-sm">
-                    <span>Focus</span>
-                    <span>88%</span>
-                  </div>
-                  <Progress value={88} />
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-sm">
-                    <span>Anxiety</span>
-                    <span>12%</span>
-                  </div>
-                  <Progress value={12} className="[&>div]:bg-destructive" />
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-sm">
-                    <span>Joy</span>
-                    <span>5%</span>
-                  </div>
-                  <Progress value={5} />
-                </div>
+                {analysis && analysis.emotions.length > 0 ? (
+                    analysis.emotions.map((emotion) => (
+                        <div key={emotion.label}>
+                            <div className="mb-1 flex justify-between text-sm">
+                                <span>{emotion.label}</span>
+                                <span>{emotion.score.toFixed(0)}%</span>
+                            </div>
+                            <Progress value={emotion.score} className={getProgressColor(emotion.label)} />
+                        </div>
+                    ))
+                ) : (
+                    <div className="text-center text-sm text-muted-foreground">
+                        {isRecording ? "Waiting for first analysis..." : "Start recording to see analysis."}
+                    </div>
+                )}
               </div>
             </div>
 
@@ -220,7 +277,9 @@ export default function MonitorPage() {
               </h3>
               <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
                 <span>Overall Prediction Confidence</span>
-                <Badge variant="secondary">92.5%</Badge>
+                <Badge variant={analysis ? "secondary" : "outline"}>
+                    {analysis ? `${analysis.overallConfidence.toFixed(1)}%` : "N/A"}
+                </Badge>
               </div>
             </div>
           </CardContent>
