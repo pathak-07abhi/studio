@@ -40,7 +40,7 @@ export default function AppLayout({
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="min-h-[calc(100vh-4rem)] p-4 lg:p-6 bg-background">
+        <main className="min-h-[calc(100vh-4rem)] p-4 lg:p-6 bg-transparent">
           {children}
         </main>
         

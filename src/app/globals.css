@@ -4,13 +4,16 @@
 
 body {
   font-family: 'Source Sans Pro', Arial, Helvetica, sans-serif;
+  background-image: url('https://images.unsplash.com/photo-1517976487492-5750f3195933?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzcGFjZSUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzU5NDI5OTQxfDA&ixlib=rb-4.1.0&q=80&w=1080');
+  background-size: cover;
+  background-attachment: fixed;
 }
 
 @layer base {
   :root {
     --background: 234 43% 94%;
     --foreground: 235 62% 20%;
-    --card: 0 0% 100%;
+    --card: 0 0% 100% / 0.5;
     --card-foreground: 235 62% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 235 62% 20%;
@@ -24,7 +27,7 @@ body {
     --accent-foreground: 0 0% 98%;
     --destructive: 350 85% 61%;
     --destructive-foreground: 0 0% 98%;
-    --border: 234 30% 88%;
+    --border: 234 30% 88% / 0.3;
     --input: 234 30% 92%;
     --ring: 235 62% 30%;
     --chart-1: 235 62% 30%;
@@ -32,7 +35,7 @@ body {
     --chart-3: 350 85% 61%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.8rem;
     --sidebar-background: 235 62% 25%;
     --sidebar-foreground: 234 43% 94%;
     --sidebar-primary: 235 62% 30%;
@@ -46,7 +49,7 @@ body {
   .dark {
     --background: 235 20% 11%;
     --foreground: 0 0% 98%;
-    --card: 235 20% 15%;
+    --card: 235 20% 15% / 0.5;
     --card-foreground: 0 0% 98%;
     --popover: 235 20% 11%;
     --popover-foreground: 0 0% 98%;
@@ -60,7 +63,7 @@ body {
     --accent-foreground: 0 0% 98%;
     --destructive: 350 75% 55%;
     --destructive-foreground: 0 0% 98%;
-    --border: 235 20% 25%;
+    --border: 235 20% 25% / 0.3;
     --input: 235 20% 25%;
     --ring: 234 43% 94%;
     --chart-1: 234 43% 94%;
@@ -88,5 +91,11 @@ body {
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply backdrop-blur-sm;
   }
 }
