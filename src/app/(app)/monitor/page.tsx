@@ -32,7 +32,7 @@ export default function MonitorPage() {
 
   const { toast } = useToast();
 
-  const setupWaveform = async (stream: MediaStream) => {
+  const setupWaveform = (stream: MediaStream) => {
     if (wavesurferRef.current) {
         wavesurferRef.current.destroy();
     }
@@ -46,10 +46,11 @@ export default function MonitorPage() {
             barRadius: 2,
             height: 80,
             cursorWidth: 0,
+            interact: false,
         });
 
         try {
-            await wavesurferRef.current.load(stream);
+            wavesurferRef.current.load(stream);
         } catch(e) {
             console.error('WaveSurfer load error:', e)
         }
@@ -252,7 +253,7 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted={!isAudioOn} />
               {hasCameraPermission === false && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <Alert variant="destructive" className="w-4/5">
