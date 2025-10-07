@@ -32,6 +32,8 @@ export default function MonitorPage() {
   const { toast } = useToast();
 
   const setupAudioVisualization = (stream: MediaStream) => {
+    if (!isAudioOn || !stream.getAudioTracks().some(t => t.enabled)) return;
+    
     if (!audioContextRef.current) {
       audioContextRef.current = new window.AudioContext();
     }
@@ -99,6 +101,12 @@ export default function MonitorPage() {
       audioSourceRef.current.disconnect();
       audioSourceRef.current = null;
     }
+    const canvas = canvasRef.current;
+    const canvasCtx = canvas?.getContext("2d");
+    if (canvas && canvasCtx) {
+      canvasCtx.fillStyle = "hsl(var(--muted))";
+      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+    }
   };
 
 
@@ -132,14 +140,16 @@ export default function MonitorPage() {
   };
 
   const setupMediaRecorder = (stream: MediaStream) => {
-    mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    mediaRecorderRef.current = new MediaRecorder(stream);
+    
     mediaRecorderRef.current.ondataavailable = (event) => {
       if (event.data.size > 0) {
         recordedChunksRef.current.push(event.data);
       }
     };
     mediaRecorderRef.current.onstop = () => {
-      const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+      const mimeType = mediaRecorderRef.current?.mimeType || 'video/webm';
+      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
       const url = URL.createObjectURL(blob);
       setLastRecordingUrl(url);
       recordedChunksRef.current = [];
@@ -160,14 +170,16 @@ export default function MonitorPage() {
   }
 
   const performAnalysis = async () => {
-    if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording" || isAnalyzing) {
+    if (!videoRef.current?.srcObject || !isRecording || isAnalyzing) {
         return;
     }
+
+    const stream = videoRef.current.srcObject as MediaStream;
+    if (!stream.active) return;
     
     setIsAnalyzing(true);
     
-    // Use a temporary recorder to capture a short clip for analysis
-    const tempRecorder = new MediaRecorder(mediaRecorderRef.current.stream, { mimeType: 'video/webm' });
+    const tempRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
     const chunks: Blob[] = [];
     tempRecorder.ondataavailable = e => chunks.push(e.data);
     tempRecorder.onstop = async () => {
@@ -189,7 +201,11 @@ export default function MonitorPage() {
     };
     
     tempRecorder.start();
-    setTimeout(() => tempRecorder.stop(), 2000); // Analyze a 2-second clip
+    setTimeout(() => {
+      if (tempRecorder.state === 'recording') {
+        tempRecorder.stop()
+      }
+    }, 2000); // Analyze a 2-second clip
   };
 
   useEffect(() => {
@@ -197,7 +213,9 @@ export default function MonitorPage() {
       const stream = await getCameraStream();
       if (stream) {
         setupMediaRecorder(stream);
-        setupAudioVisualization(stream);
+        if (isAudioOn) {
+            setupAudioVisualization(stream);
+        }
       }
     };
     initialize();
@@ -214,25 +232,26 @@ export default function MonitorPage() {
         audioContextRef.current.close();
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleRecording = () => {
     if (mediaRecorderRef.current) {
-      if (isRecording) {
-        mediaRecorderRef.current.stop();
-        if (analysisIntervalRef.current) {
-            clearInterval(analysisIntervalRef.current);
-            analysisIntervalRef.current = null;
+        if (isRecording) {
+            mediaRecorderRef.current.stop();
+            if (analysisIntervalRef.current) {
+                clearInterval(analysisIntervalRef.current);
+                analysisIntervalRef.current = null;
+            }
+        } else {
+            recordedChunksRef.current = [];
+            setLastRecordingUrl(null);
+            setAnalysis(null);
+            mediaRecorderRef.current.start(1000);
+            performAnalysis(); // initial analysis
+            analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
         }
-      } else {
-        recordedChunksRef.current = [];
-        setLastRecordingUrl(null);
-        mediaRecorderRef.current.start();
-        // Start analysis loop
-        analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
-        performAnalysis(); // initial analysis
-      }
-      setIsRecording(!isRecording);
+        setIsRecording(!isRecording);
     }
   };
 
@@ -245,17 +264,18 @@ export default function MonitorPage() {
   }
 
   const toggleAudio = () => {
+    const newAudioState = !isAudioOn;
+    setIsAudioOn(newAudioState);
     if (videoRef.current?.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getAudioTracks().forEach(track => {
-        track.enabled = !isAudioOn
+        track.enabled = newAudioState;
       });
-      if(isAudioOn){
-        stopAudioVisualization();
-      } else {
+      if(newAudioState){
         setupAudioVisualization(stream);
+      } else {
+        stopAudioVisualization();
       }
-      setIsAudioOn(!isAudioOn);
     }
   }
   
@@ -294,17 +314,17 @@ export default function MonitorPage() {
             </div>
             <div className="mt-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={toggleVideo}>
+                <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null}>
                   {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
                   {isVideoOn ? "Video On" : "Video Off"}
                 </Button>
-                <Button variant="outline" onClick={toggleAudio}>
+                <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null}>
                   {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
                   {isAudioOn ? "Audio On" : "Audio Off"}
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording} disabled={hasCameraPermission === false}>
+                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording} disabled={hasCameraPermission !== true}>
                   {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
                 </Button>
                 {lastRecordingUrl && (
