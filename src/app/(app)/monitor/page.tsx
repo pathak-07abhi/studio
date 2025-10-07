@@ -82,7 +82,7 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                <video ref={videoRef} className="h-full w-full object-cover" autoPlay muted playsInline />
+                <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline />
                 {hasCameraPermission === false && (
                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                         <Alert variant="destructive" className="w-4/5">
