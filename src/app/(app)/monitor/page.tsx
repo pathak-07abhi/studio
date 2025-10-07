@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
+import WaveSurfer from 'wavesurfer.js';
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -23,89 +24,42 @@ export default function MonitorPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
-  const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+
+  const waveformContainerRef = useRef<HTMLDivElement>(null);
+  const wavesurferRef = useRef<WaveSurfer | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+
 
   const { toast } = useToast();
 
-  const setupAudioVisualization = (stream: MediaStream) => {
-    if (!isAudioOn || !stream.getAudioTracks().some(t => t.enabled)) return;
-    
-    if (!audioContextRef.current) {
-      audioContextRef.current = new window.AudioContext();
+  const setupWaveform = async (stream: MediaStream) => {
+    if (wavesurferRef.current) {
+        wavesurferRef.current.destroy();
     }
-    if (!analyserRef.current) {
-      analyserRef.current = audioContextRef.current.createAnalyser();
-    }
-    
-    if (audioSourceRef.current) {
-      audioSourceRef.current.disconnect();
-    }
-    
-    audioSourceRef.current = audioContextRef.current.createMediaStreamSource(stream);
-    audioSourceRef.current.connect(analyserRef.current);
+    if (waveformContainerRef.current) {
+        wavesurferRef.current = WaveSurfer.create({
+            container: waveformContainerRef.current,
+            waveColor: 'hsl(var(--primary))',
+            progressColor: 'hsl(var(--primary))',
+            barWidth: 2,
+            barGap: 1,
+            barRadius: 2,
+            height: 80,
+            cursorWidth: 0,
+        });
 
-    analyserRef.current.fftSize = 2048;
-    const bufferLength = analyserRef.current.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const canvasCtx = canvas.getContext("2d");
-    if (!canvasCtx) return;
-
-    const draw = () => {
-      if (!analyserRef.current) return;
-      animationFrameRef.current = requestAnimationFrame(draw);
-
-      analyserRef.current.getByteTimeDomainData(dataArray);
-
-      canvasCtx.fillStyle = "hsl(var(--muted))";
-      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
-      canvasCtx.lineWidth = 2;
-      canvasCtx.strokeStyle = "hsl(var(--primary))";
-      canvasCtx.beginPath();
-
-      const sliceWidth = (canvas.width * 1.0) / bufferLength;
-      let x = 0;
-
-      for (let i = 0; i < bufferLength; i++) {
-        const v = dataArray[i] / 128.0;
-        const y = (v * canvas.height) / 2;
-
-        if (i === 0) {
-          canvasCtx.moveTo(x, y);
-        } else {
-          canvasCtx.lineTo(x, y);
+        try {
+            await wavesurferRef.current.load(stream);
+        } catch(e) {
+            console.error('WaveSurfer load error:', e)
         }
-
-        x += sliceWidth;
-      }
-
-      canvasCtx.lineTo(canvas.width, canvas.height / 2);
-      canvasCtx.stroke();
-    };
-
-    draw();
+    }
   };
 
-  const stopAudioVisualization = () => {
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = null;
-    }
-     if (audioSourceRef.current) {
-      audioSourceRef.current.disconnect();
-      audioSourceRef.current = null;
-    }
-    const canvas = canvasRef.current;
-    const canvasCtx = canvas?.getContext("2d");
-    if (canvas && canvasCtx) {
-      canvasCtx.fillStyle = "hsl(var(--muted))";
-      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+  const destroyWaveform = () => {
+    if (wavesurferRef.current) {
+        wavesurferRef.current.destroy();
+        wavesurferRef.current = null;
     }
   };
 
@@ -122,6 +76,7 @@ export default function MonitorPage() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      mediaStreamRef.current = stream;
       setHasCameraPermission(true);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -214,23 +169,22 @@ export default function MonitorPage() {
       if (stream) {
         setupMediaRecorder(stream);
         if (isAudioOn) {
-            setupAudioVisualization(stream);
+            setupWaveform(stream);
+        } else {
+             stream.getAudioTracks().forEach(track => track.enabled = false);
+             setIsAudioOn(false);
         }
       }
     };
     initialize();
     return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(track => track.stop());
       }
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
       }
-      stopAudioVisualization();
-      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
-        audioContextRef.current.close();
-      }
+      destroyWaveform();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -256,26 +210,28 @@ export default function MonitorPage() {
   };
 
   const toggleVideo = () => {
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getVideoTracks().forEach(track => track.enabled = !isVideoOn);
-      setIsVideoOn(!isVideoOn);
+    if (mediaStreamRef.current) {
+      const videoTracks = mediaStreamRef.current.getVideoTracks();
+      if (videoTracks.length > 0) {
+        videoTracks[0].enabled = !isVideoOn;
+        setIsVideoOn(!isVideoOn);
+      }
     }
   }
 
   const toggleAudio = () => {
     const newAudioState = !isAudioOn;
-    setIsAudioOn(newAudioState);
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getAudioTracks().forEach(track => {
-        track.enabled = newAudioState;
-      });
-      if(newAudioState){
-        setupAudioVisualization(stream);
-      } else {
-        stopAudioVisualization();
-      }
+    if (mediaStreamRef.current) {
+        const audioTracks = mediaStreamRef.current.getAudioTracks();
+        if (audioTracks.length > 0) {
+            audioTracks[0].enabled = newAudioState;
+            setIsAudioOn(newAudioState);
+            if(newAudioState){
+                setupWaveform(mediaStreamRef.current);
+            } else {
+                destroyWaveform();
+            }
+        }
     }
   }
   
@@ -352,7 +308,7 @@ export default function MonitorPage() {
               <h3 className="mb-2 text-sm font-medium text-muted-foreground">
                 Audio Waveform
               </h3>
-               <canvas ref={canvasRef} className="h-20 w-full rounded-md bg-muted" />
+               <div ref={waveformContainerRef} className="h-20 w-full rounded-md bg-muted" />
             </div>
 
             <div className="space-y-4">
