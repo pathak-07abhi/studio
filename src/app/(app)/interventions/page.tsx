@@ -1,4 +1,4 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
 import { interventions } from "@/lib/data";
 import Link from "next/link";
