@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
 import WaveSurfer from 'wavesurfer.js';
+import RecordPlugin from 'wavesurfer.js/dist/plugins/record.esm.js'
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -21,22 +22,23 @@ export default function MonitorPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const waveformContainerRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recordPluginRef = useRef<any>(null);
 
 
   const { toast } = useToast();
 
-  const setupWaveform = (stream: MediaStream) => {
-    if (wavesurferRef.current) {
-        wavesurferRef.current.destroy();
-    }
+  const setupWaveform = async () => {
     if (waveformContainerRef.current) {
+        if(wavesurferRef.current){
+            wavesurferRef.current.destroy();
+        }
+        
         wavesurferRef.current = WaveSurfer.create({
             container: waveformContainerRef.current,
             waveColor: 'hsl(var(--primary))',
@@ -49,12 +51,21 @@ export default function MonitorPage() {
             interact: false,
         });
 
-        // wavesurfer.js can load a MediaStream object directly
-        wavesurferRef.current.load(stream);
+        recordPluginRef.current = wavesurferRef.current.registerPlugin(RecordPlugin.create({
+            scrollingWaveform: true,
+            audioBitsPerSecond: 128000,
+        }));
+        
+        recordPluginRef.current.startRecording();
     }
   };
 
   const destroyWaveform = () => {
+    if (recordPluginRef.current) {
+        if(recordPluginRef.current.isRecording()){
+            recordPluginRef.current.stopRecording();
+        }
+    }
     if (wavesurferRef.current) {
         wavesurferRef.current.destroy();
         wavesurferRef.current = null;
@@ -90,27 +101,6 @@ export default function MonitorPage() {
       });
       return null;
     }
-  };
-
-  const setupMediaRecorder = (stream: MediaStream) => {
-    mediaRecorderRef.current = new MediaRecorder(stream);
-    
-    mediaRecorderRef.current.ondataavailable = (event) => {
-      if (event.data.size > 0) {
-        recordedChunksRef.current.push(event.data);
-      }
-    };
-    mediaRecorderRef.current.onstop = () => {
-      const mimeType = mediaRecorderRef.current?.mimeType || 'video/webm';
-      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      setLastRecordingUrl(url);
-      recordedChunksRef.current = [];
-      toast({
-        title: "Recording Stopped",
-        description: "Your video has been recorded and is ready for download.",
-      });
-    };
   };
   
   const blobToDataUrl = (blob: Blob): Promise<string> => {
@@ -165,9 +155,8 @@ export default function MonitorPage() {
     const initialize = async () => {
       const stream = await getCameraStream();
       if (stream) {
-        setupMediaRecorder(stream);
         if (isAudioOn) {
-            setupWaveform(stream);
+            setupWaveform();
         } else {
              stream.getAudioTracks().forEach(track => track.enabled = false);
              setIsAudioOn(false);
@@ -188,23 +177,32 @@ export default function MonitorPage() {
   }, []);
 
   const toggleRecording = () => {
-    if (mediaRecorderRef.current) {
-        if (isRecording) {
-            mediaRecorderRef.current.stop();
-            if (analysisIntervalRef.current) {
-                clearInterval(analysisIntervalRef.current);
-                analysisIntervalRef.current = null;
-            }
-        } else {
-            recordedChunksRef.current = [];
-            setLastRecordingUrl(null);
-            setAnalysis(null);
-            mediaRecorderRef.current.start(1000);
-            performAnalysis(); // initial analysis
-            analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
+    if(isRecording){
+        if (analysisIntervalRef.current) {
+            clearInterval(analysisIntervalRef.current);
+            analysisIntervalRef.current = null;
         }
-        setIsRecording(!isRecording);
+        if(recordPluginRef.current && recordPluginRef.current.isRecording()){
+            recordPluginRef.current.on('record-end', (blob: Blob) => {
+                const url = URL.createObjectURL(blob);
+                setLastRecordingUrl(url);
+                toast({
+                    title: "Recording Stopped",
+                    description: "Your video has been recorded and is ready for download.",
+                });
+            });
+            recordPluginRef.current.stopRecording();
+        }
+    } else {
+        setLastRecordingUrl(null);
+        setAnalysis(null);
+        if(recordPluginRef.current && !recordPluginRef.current.isRecording()){
+             recordPluginRef.current.startRecording();
+        }
+        performAnalysis(); // initial analysis
+        analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
     }
+    setIsRecording(!isRecording);
   };
 
   const toggleVideo = () => {
@@ -225,7 +223,7 @@ export default function MonitorPage() {
             audioTracks[0].enabled = newAudioState;
             setIsAudioOn(newAudioState);
             if(newAudioState){
-                setupWaveform(mediaStreamRef.current);
+                setupWaveform();
             } else {
                 destroyWaveform();
             }
@@ -250,7 +248,14 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline />
+              {!isVideoOn && hasCameraPermission && (
+                 <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+                   <div className="rounded-full bg-background/20 p-4">
+                     <VideoOff className="h-12 w-12 text-white" />
+                   </div>
+                 </div>
+              )}
               {hasCameraPermission === false && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                   <Alert variant="destructive" className="w-4/5">
@@ -349,3 +354,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
