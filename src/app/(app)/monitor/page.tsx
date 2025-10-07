@@ -23,8 +23,84 @@ export default function MonitorPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
 
   const { toast } = useToast();
+
+  const setupAudioVisualization = (stream: MediaStream) => {
+    if (!audioContextRef.current) {
+      audioContextRef.current = new window.AudioContext();
+    }
+    if (!analyserRef.current) {
+      analyserRef.current = audioContextRef.current.createAnalyser();
+    }
+    
+    if (audioSourceRef.current) {
+      audioSourceRef.current.disconnect();
+    }
+    
+    audioSourceRef.current = audioContextRef.current.createMediaStreamSource(stream);
+    audioSourceRef.current.connect(analyserRef.current);
+
+    analyserRef.current.fftSize = 2048;
+    const bufferLength = analyserRef.current.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const canvasCtx = canvas.getContext("2d");
+    if (!canvasCtx) return;
+
+    const draw = () => {
+      if (!analyserRef.current) return;
+      animationFrameRef.current = requestAnimationFrame(draw);
+
+      analyserRef.current.getByteTimeDomainData(dataArray);
+
+      canvasCtx.fillStyle = "hsl(var(--muted))";
+      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasCtx.lineWidth = 2;
+      canvasCtx.strokeStyle = "hsl(var(--primary))";
+      canvasCtx.beginPath();
+
+      const sliceWidth = (canvas.width * 1.0) / bufferLength;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const v = dataArray[i] / 128.0;
+        const y = (v * canvas.height) / 2;
+
+        if (i === 0) {
+          canvasCtx.moveTo(x, y);
+        } else {
+          canvasCtx.lineTo(x, y);
+        }
+
+        x += sliceWidth;
+      }
+
+      canvasCtx.lineTo(canvas.width, canvas.height / 2);
+      canvasCtx.stroke();
+    };
+
+    draw();
+  };
+
+  const stopAudioVisualization = () => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+     if (audioSourceRef.current) {
+      audioSourceRef.current.disconnect();
+      audioSourceRef.current = null;
+    }
+  };
+
 
   const getCameraStream = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -90,6 +166,7 @@ export default function MonitorPage() {
     
     setIsAnalyzing(true);
     
+    // Use a temporary recorder to capture a short clip for analysis
     const tempRecorder = new MediaRecorder(mediaRecorderRef.current.stream, { mimeType: 'video/webm' });
     const chunks: Blob[] = [];
     tempRecorder.ondataavailable = e => chunks.push(e.data);
@@ -120,6 +197,7 @@ export default function MonitorPage() {
       const stream = await getCameraStream();
       if (stream) {
         setupMediaRecorder(stream);
+        setupAudioVisualization(stream);
       }
     };
     initialize();
@@ -130,6 +208,10 @@ export default function MonitorPage() {
       }
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
+      }
+      stopAudioVisualization();
+      if (audioContextRef.current && audioContextRef.current.state !== "closed") {
+        audioContextRef.current.close();
       }
     };
   }, []);
@@ -165,7 +247,14 @@ export default function MonitorPage() {
   const toggleAudio = () => {
     if (videoRef.current?.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
-      stream.getAudioTracks().forEach(track => track.enabled = !isAudioOn);
+      stream.getAudioTracks().forEach(track => {
+        track.enabled = !isAudioOn
+      });
+      if(isAudioOn){
+        stopAudioVisualization();
+      } else {
+        setupAudioVisualization(stream);
+      }
       setIsAudioOn(!isAudioOn);
     }
   }
@@ -243,9 +332,7 @@ export default function MonitorPage() {
               <h3 className="mb-2 text-sm font-medium text-muted-foreground">
                 Audio Waveform
               </h3>
-              <div className="flex h-20 w-full items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">
-                [Waveform Visualization]
-              </div>
+               <canvas ref={canvasRef} className="h-20 w-full rounded-md bg-muted" />
             </div>
 
             <div className="space-y-4">
