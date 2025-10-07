@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PauseCircle, PlayCircle, Mic, Video, VideoOff, MicOff } from "lucide-react";
+import { PauseCircle, PlayCircle, Mic, Video, VideoOff, MicOff, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -11,10 +11,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [isRecording, setIsRecording] = useState(true);
+  const [isRecording, setIsRecording] = useState(false);
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
+  const [lastRecordingUrl, setLastRecordingUrl] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -35,6 +38,25 @@ export default function MonitorPage() {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
+
+        // Setup MediaRecorder
+        mediaRecorderRef.current = new MediaRecorder(stream);
+        mediaRecorderRef.current.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            recordedChunksRef.current.push(event.data);
+          }
+        };
+        mediaRecorderRef.current.onstop = () => {
+          const blob = new Blob(recordedChunksRef.current, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          setLastRecordingUrl(url);
+          recordedChunksRef.current = [];
+          toast({
+            title: "Recording Stopped",
+            description: "Your video has been recorded and is ready for download.",
+          });
+        };
+
       } catch (error) {
         console.error("Error accessing camera:", error);
         setHasCameraPermission(false);
@@ -56,6 +78,19 @@ export default function MonitorPage() {
         }
     };
   }, [toast]);
+
+  const toggleRecording = () => {
+    if (mediaRecorderRef.current) {
+      if (isRecording) {
+        mediaRecorderRef.current.stop();
+      } else {
+        recordedChunksRef.current = [];
+        setLastRecordingUrl(null);
+        mediaRecorderRef.current.start();
+      }
+      setIsRecording(!isRecording);
+    }
+  };
 
   const toggleVideo = () => {
       if(videoRef.current?.srcObject){
@@ -82,7 +117,7 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline />
+                <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
                 {hasCameraPermission === false && (
                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                         <Alert variant="destructive" className="w-4/5">
@@ -111,9 +146,17 @@ export default function MonitorPage() {
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="icon" variant="ghost" onClick={() => setIsRecording(!isRecording)}>
+                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording}>
                     {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
                 </Button>
+                {lastRecordingUrl && (
+                  <Button asChild variant="outline">
+                    <a href={lastRecordingUrl} download={`recording-${new Date().toISOString()}.webm`}>
+                      <Download className="mr-2 h-4 w-4" />
+                      Download
+                    </a>
+                  </Button>
+                )}
               </div>
             </div>
           </CardContent>
