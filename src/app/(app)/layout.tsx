@@ -34,7 +34,7 @@ export default function AppLayout({
 }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="inset" collapsible="icon">
         <SidebarContent />
         <SidebarRail />
       </Sidebar>
