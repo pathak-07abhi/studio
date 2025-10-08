@@ -54,8 +54,19 @@ export default function MonitorPage() {
             scrollingWaveform: true,
             audioBitsPerSecond: 128000,
         }));
+
+        recordPluginRef.current.on('record-end', (blob: Blob) => {
+            const url = URL.createObjectURL(blob);
+            setLastRecordingUrl(url);
+            toast({
+                title: "Recording Stopped",
+                description: "Your video has been recorded and is ready for download.",
+            });
+        });
         
-        recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
+        if(isRecording){
+          recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
+        }
     }
   };
 
@@ -184,14 +195,6 @@ export default function MonitorPage() {
             analysisIntervalRef.current = null;
         }
         if(recordPluginRef.current && recordPluginRef.current.isRecording()){
-            recordPluginRef.current.on('record-end', (blob: Blob) => {
-                const url = URL.createObjectURL(blob);
-                setLastRecordingUrl(url);
-                toast({
-                    title: "Recording Stopped",
-                    description: "Your video has been recorded and is ready for download.",
-                });
-            });
             recordPluginRef.current.stopRecording();
         }
     } else {
@@ -355,5 +358,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
