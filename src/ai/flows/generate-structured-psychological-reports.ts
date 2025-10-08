@@ -60,6 +60,8 @@ const prompt = ai.definePrompt({
 
   Under each heading, present the information in a point-wise format (e.g., using bullet points or a numbered list) for clarity.
 
+  All content, including headings and bullet points, must be strictly left-aligned with no indentation.
+
   1.  EXECUTIVE SUMMARY
   2.  EMOTIONAL STATE ANALYSIS
   3.  STRESS LEVEL ASSESSMENT
