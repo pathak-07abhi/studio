@@ -57,8 +57,8 @@
     {
       "id": "intervention-mindfulness-observation",
       "description": "Image for mindful observation exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1472457897821-70d3819a0e24?q=80&w=1080",
-      "imageHint": "magnifying glass"
+      "imageUrl": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?q=80&w=1080",
+      "imageHint": "single leaf"
     },
     {
       "id": "intervention-mindfulness-kindness",
@@ -75,8 +75,8 @@
     {
       "id": "intervention-positive-psychology-gratitude",
       "description": "Image for gratitude journal exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1587216142998-04d8f2801483?q=80&w=1080",
-      "imageHint": "journal sunrise"
+      "imageUrl": "https://images.unsplash.com/photo-1518602164578-cd0074062767?q=80&w=1080",
+      "imageHint": "sunrise writing"
     },
     {
       "id": "intervention-positive-psychology-three-things",
@@ -93,8 +93,8 @@
     {
       "id": "intervention-positive-psychology-savoring",
       "description": "Image for savoring the moment",
-      "imageUrl": "https://images.unsplash.com/photo-1545665373-3c6b61826139?q=80&w=1080",
-      "imageHint": "enjoying sunset"
+      "imageUrl": "https://images.unsplash.com/photo-1588243740939-933d26b9e285?q=80&w=1080",
+      "imageHint": "coffee sunrise"
     },
     {
       "id": "intervention-grounding-54321",
