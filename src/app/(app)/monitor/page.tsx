@@ -329,7 +329,8 @@ export default function MonitorPage() {
     }
   }
 
-  const toggleAudio = () => {
+  const toggleAudio = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const newAudioState = !isAudioOn;
     if (mediaStreamRef.current) {
         const audioTracks = mediaStreamRef.current.getAudioTracks();
@@ -339,7 +340,9 @@ export default function MonitorPage() {
             if(newAudioState){
                 setupWaveform(new MediaStream(audioTracks));
             } else {
-                destroyWaveform();
+                if (wavesurferRef.current) {
+                    destroyWaveform();
+                }
             }
         }
     }
