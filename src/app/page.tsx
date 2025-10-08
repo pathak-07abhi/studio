@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { ArrowDown, MoveRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function RootPage() {
   const bgImage = PlaceHolderImages.find((img) => img.id === "home-background-iss");
@@ -19,6 +20,7 @@ export default function RootPage() {
 
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [showFeatures, setShowFeatures] = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(true);
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -31,6 +33,12 @@ export default function RootPage() {
     window.addEventListener('mousemove', handleMouseMove);
 
     const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setShowScrollHint(false);
+      } else {
+        setShowScrollHint(true);
+      }
+
       if (window.scrollY > window.innerHeight / 2) {
         setShowFeatures(true);
       }
@@ -101,7 +109,7 @@ export default function RootPage() {
           </div>
         </main>
 
-        <footer className="relative z-10 animate-fade-in-up py-10">
+        <footer className={cn("relative z-10 animate-fade-in-up py-10 transition-all duration-500", !showScrollHint && "opacity-0 translate-y-4")}>
             <div className="container mx-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
                 <p>Scroll to discover</p>
                 <ArrowDown className="h-5 w-5 animate-bounce" />
