@@ -11,12 +11,14 @@ import { ArrowDown, MoveRight } from "lucide-react";
 
 export default function RootPage() {
   const bgImage = PlaceHolderImages.find((img) => img.id === "home-background-iss");
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
-      setMousePosition({ x: event.clientX, y: event.clientY });
+      const { clientX, clientY } = event;
+      const x = (clientX / window.innerWidth - 0.5) * 30;
+      const y = (clientY / window.innerHeight - 0.5) * 30;
+      setParallax({ x, y });
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -25,12 +27,6 @@ export default function RootPage() {
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
-
-  useEffect(() => {
-    const parallaxX = (mousePosition.x / window.innerWidth - 0.5) * 30;
-    const parallaxY = (mousePosition.y / window.innerHeight - 0.5) * 30;
-    setParallax({ x: parallaxX, y: parallaxY });
-  }, [mousePosition]);
 
 
   return (
@@ -78,7 +74,7 @@ export default function RootPage() {
             Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
           </p>
           <div className="mt-10">
-            <Button asChild size="lg" className="group">
+            <Button asChild size="lg" className="group border border-transparent hover:border-white/20 hover:bg-white/10 hover:backdrop-blur-sm">
               <Link href="/dashboard">
                 Access Mission Control
                 <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
