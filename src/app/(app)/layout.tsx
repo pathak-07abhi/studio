@@ -39,7 +39,7 @@ export default function AppLayout({
         
         <footer className="pb-4 text-center text-sm">
           <p className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-            Copyright 2025 © Abhishesh Pathak.ks All Right Reserved.
+            Copyright 2025 © Abhishesh Pathak All Right Reserved.
           </p>
         </footer>
         
