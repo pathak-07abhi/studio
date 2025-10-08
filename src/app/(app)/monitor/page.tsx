@@ -117,15 +117,14 @@ export default function MonitorPage() {
               }
 
               const blob = new Blob(chunks, { type: tempRecorder.mimeType });
+              const dataUrl = await blobToDataUrl(blob);
               
               if (isVideoOn) {
-                payload.videoDataUri = await blobToDataUrl(blob);
+                payload.videoDataUri = dataUrl;
+              } else if (isAudioOn) {
+                payload.audioDataUri = dataUrl;
               }
-              if (isAudioOn) {
-                // For audio, we create a new blob explicitly with audio mime type
-                const audioBlob = new Blob(chunks, { type: 'audio/webm' });
-                payload.audioDataUri = await blobToDataUrl(audioBlob);
-              }
+
 
               if(Object.keys(payload).length > 0) {
                 const result = await detectEmotion(payload);
@@ -447,5 +446,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
