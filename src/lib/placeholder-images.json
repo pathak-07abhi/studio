@@ -3,43 +3,43 @@
     {
       "id": "auth-background",
       "description": "Abstract background for authentication pages",
-      "imageUrl": "https://images.unsplash.com/photo-1517976487492-5750f3195933?q=80&w=1080",
-      "imageHint": "space technology"
+      "imageUrl": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1080",
+      "imageHint": "space stars"
     },
     {
       "id": "home-background-iss",
       "description": "International Space Station floating in space, for the home page background.",
-      "imageUrl": "https://images.unsplash.com/photo-1614728263952-84ea256ec677?q=80&w=1920",
-      "imageHint": "space station"
+      "imageUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1920",
+      "imageHint": "earth space"
     },
     {
       "id": "user-avatar",
       "description": "User avatar for profile",
-      "imageUrl": "https://images.unsplash.com/photo-1735238614372-e5f6e96ef6eb?q=80&w=1080",
-      "imageHint": "astronaut portrait"
+      "imageUrl": "https://images.unsplash.com/photo-1581094271925-a1c229a14436?q=80&w=1080",
+      "imageHint": "female astronaut"
     },
     {
       "id": "video-feed-placeholder",
       "description": "Placeholder for the live video feed",
-      "imageUrl": "https://images.unsplash.com/photo-1554936970-ce06538caf54?q=80&w=1080",
-      "imageHint": "webcam view"
+      "imageUrl": "https://images.unsplash.com/photo-1520442032738-444141d4b68a?q=80&w=1080",
+      "imageHint": "camera lens"
     },
     {
       "id": "intervention-breathing-box",
       "description": "Image for box breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?w=600",
       "imageHint": "calm ocean"
     },
     {
       "id": "intervention-breathing-478",
       "description": "Image for 4-7-8 breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1473580044384-a5a9f3436260?w=600",
       "imageHint": "peaceful lake"
     },
     {
       "id": "intervention-breathing-diaphragmatic",
       "description": "Image for diaphragmatic breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1544991206-53905593a1a9?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1502675133332-9a0b28906bab?w=600",
       "imageHint": "gentle waves"
     },
     {
@@ -51,13 +51,13 @@
     {
       "id": "intervention-mindfulness-body-scan",
       "description": "Image for body scan meditation",
-      "imageUrl": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
       "imageHint": "tranquil forest"
     },
     {
       "id": "intervention-mindfulness-observation",
       "description": "Image for mindful observation exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1568283661223-385292449994?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1436891620584-46f045f86b8b?w=600",
       "imageHint": "detailed leaf"
     },
     {
@@ -81,7 +81,7 @@
     {
       "id": "intervention-positive-psychology-three-things",
       "description": "Image for three good things exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1508213793547-a0684d720c75?w=600",
       "imageHint": "happy moments"
     },
     {
