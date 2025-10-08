@@ -119,10 +119,12 @@ export default function MonitorPage() {
               const blob = new Blob(chunks, { type: tempRecorder.mimeType });
               
               if (isVideoOn) {
-                payload.videoDataUri = await blobToDataUrl(new Blob([blob], { type: 'video/webm' }));
+                payload.videoDataUri = await blobToDataUrl(blob);
               }
               if (isAudioOn) {
-                payload.audioDataUri = await blobToDataUrl(new Blob([blob], { type: 'audio/webm' }));
+                // For audio, we create a new blob explicitly with audio mime type
+                const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+                payload.audioDataUri = await blobToDataUrl(audioBlob);
               }
 
               if(Object.keys(payload).length > 0) {
@@ -395,9 +397,6 @@ export default function MonitorPage() {
             </div>
         </CardContent>
         </Card>
-        <div className="mt-6">
-          <SessionLog />
-        </div>
       </div>
 
       <div className="space-y-6 lg:col-span-1">
@@ -443,7 +442,10 @@ export default function MonitorPage() {
             </div>
           </CardContent>
         </Card>
+        <SessionLog />
       </div>
     </div>
   );
 }
+
+    
