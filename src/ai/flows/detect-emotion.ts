@@ -58,7 +58,7 @@ Video input: {{media url=videoDataUri}}
 Audio input: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). Include at least "Calm", "Focus", and "Anxiety". You can include other emotions if they are prominent.
+Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The list of emotions to detect are: "Calm", "Focus", "Anxiety", "Happy", "Sad", "Stress", and "Fatigue". You can include other emotions if they are prominent.
 
 Also, provide an overall confidence score for your entire prediction.
 
