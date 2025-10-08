@@ -75,13 +75,19 @@ export default function MonitorPage() {
     });
   }
 
-  const performAnalysis = async () => {
-    if (!mediaStreamRef.current || !isMonitoring || isAnalyzing) {
+  const performAnalysis = useCallback(async () => {
+    if (!mediaStreamRef.current || isAnalyzing) {
         return;
     }
 
     const stream = mediaStreamRef.current;
     if (!stream.active) return;
+    
+    // This logic is now inside the callback passed to setInterval
+    if (!isMonitoring || (!isVideoOn && !isAudioOn)) {
+      if (analysis) setAnalysis(null);
+      return;
+    }
     
     setIsAnalyzing(true);
     
@@ -144,7 +150,8 @@ export default function MonitorPage() {
         tempRecorder.stop()
       }
     }, 2000); // Analyze a 2-second clip
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAnalyzing, isMonitoring, isVideoOn, isAudioOn, setAnalysis, toast, analysis]);
 
   useEffect(() => {
     let isMounted = true;
@@ -163,6 +170,11 @@ export default function MonitorPage() {
     };
     initialize();
     
+    // Centralized interval management
+    analysisIntervalRef.current = setInterval(() => {
+        performAnalysis();
+    }, 30000);
+
     return () => {
       isMounted = false;
       if (mediaStreamRef.current) {
@@ -176,27 +188,7 @@ export default function MonitorPage() {
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (isMonitoring && (isVideoOn || isAudioOn)) {
-      performAnalysis(); // Perform initial analysis
-      analysisIntervalRef.current = setInterval(performAnalysis, 30000); // Every 30 seconds
-    } else {
-      if (analysisIntervalRef.current) {
-        clearInterval(analysisIntervalRef.current);
-        analysisIntervalRef.current = null;
-      }
-      setAnalysis(null); // Clear analysis when monitoring stops or media is off
-    }
-  
-    return () => {
-      if (analysisIntervalRef.current) {
-        clearInterval(analysisIntervalRef.current);
-      }
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMonitoring, isVideoOn, isAudioOn]);
+  }, []); // This effect runs only once on mount
   
   useEffect(() => {
     if (isRecording) {
@@ -274,8 +266,12 @@ export default function MonitorPage() {
     if (mediaStreamRef.current) {
       const videoTracks = mediaStreamRef.current.getVideoTracks();
       if (videoTracks.length > 0) {
-        videoTracks[0].enabled = !isVideoOn;
-        setIsVideoOn(!isVideoOn);
+        const newVideoState = !isVideoOn;
+        videoTracks[0].enabled = newVideoState;
+        setIsVideoOn(newVideoState);
+        if (!newVideoState && !isAudioOn) {
+            setAnalysis(null);
+        }
       }
     }
   }
@@ -288,6 +284,9 @@ export default function MonitorPage() {
         if (audioTracks.length > 0) {
             audioTracks[0].enabled = newAudioState;
             setIsAudioOn(newAudioState);
+            if (!newAudioState && !isVideoOn) {
+                setAnalysis(null);
+            }
         }
     }
   }
