@@ -180,9 +180,7 @@ export default function MonitorPage() {
 
   useEffect(() => {
     if (isMonitoring && (isVideoOn || isAudioOn)) {
-      if (!isAnalyzing) {
-        performAnalysis(); // Initial analysis
-      }
+      performAnalysis(); // Perform initial analysis
       analysisIntervalRef.current = setInterval(performAnalysis, 30000); // Every 30 seconds
     } else {
       if (analysisIntervalRef.current) {
@@ -434,3 +432,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
