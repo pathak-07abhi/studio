@@ -58,7 +58,14 @@ Video input: {{media url=videoDataUri}}
 Audio input: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The list of emotions to detect are: "Calm", "Focus", "Anxiety", "Happy", "Sad", "Stress", and "Fatigue". You can include other emotions if they are prominent.
+Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The list of primary emotions to detect are: "Happy", "Peaceful", "Fear", "Surprise", "Sad", "Anger", "Stress", "Fatigue", "Focus". You should also identify and score more specific emotions from the following list if they are prominent:
+
+- Happy: Content, Cheerful, Proud, Confident, Silly, Energetic, Excited, Enthusiastic, Eager, Hopeful, Optimistic, Elation
+- Peaceful: Calm, Loving, Affectionate, Trusting, Relaxed, Thoughtful, Caring, Thankful, Accepted, Valued, Inspired, Passionate
+- Fear: Shy, Nervous, Worried, Anxious, Regret, Excluded, Insecure, Embarrassed, Scared, Frightened, Terrified, Panic
+- Surprise: Startled, Confused, Shocked, Overwhelmed, Speechless, Curious, Amazed, Moved, Awe-struck, Crushed, Stunned, Bewildered
+- Sad: Bored, Tired, Lonely, Guilty, Disappointed, Hurt, Insignificant, Inferior, Rejected, Hopeless, Depressed, Miserable
+- Anger: Annoyed, Frustrated, Irritated, Jealous, Offended, Mad, Disgusted, Hateful, Furious, Agitated, Enraged, Hostile
 
 Also, provide an overall confidence score for your entire prediction.
 
