@@ -1,11 +1,10 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
 import { interventionCategories } from "@/lib/data";
-import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight, Leaf, Waves, Sun, Star } from "lucide-react";
+import { Wind, Anchor, BrainCircuit, Sparkles, Activity, Leaf, Waves, Sun, Star, CheckCircle2 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Button } from "@/components/ui/button";
 
 const iconMap: { [key: string]: React.FC<LucideProps> } = {
   Wind,
@@ -69,12 +68,16 @@ export default function InterventionsPage() {
                         </div>
                         <CardDescription className="pt-2">{session.description}</CardDescription>
                     </CardHeader>
-                    <CardFooter>
-                      <Button variant="outline" className="w-full" disabled>
-                          Start Session
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </CardFooter>
+                    <CardContent>
+                      <ul className="space-y-2 text-sm text-muted-foreground">
+                        {session.notes.map((note, index) => (
+                          <li key={index} className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                            <span>{note}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
                   </Card>
                 )
               })}
