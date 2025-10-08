@@ -60,7 +60,7 @@ interface RealtimeDataContextType {
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
 const HISTORY_LENGTH = 30; // Keep the last 30 data points
-const SIMULATION_INTERVAL = 5000; // 5 seconds
+const SIMULATION_INTERVAL = 60000; // 60 seconds
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
