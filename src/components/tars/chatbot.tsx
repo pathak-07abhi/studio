@@ -41,6 +41,7 @@ export default function Chatbot() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -50,6 +51,12 @@ export default function Chatbot() {
       });
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (isRecording === 'video' && mediaStreamRef.current && previewVideoRef.current) {
+      previewVideoRef.current.srcObject = mediaStreamRef.current;
+    }
+  }, [isRecording]);
 
   const stopMediaStream = () => {
     if (mediaStreamRef.current) {
@@ -264,9 +271,9 @@ export default function Chatbot() {
                 <div className="flex items-center gap-2 text-sm text-destructive mb-2">
                     <StopCircle className="h-4 w-4 animate-pulse" />
                     <span>Recording {isRecording}...</span>
-                    {isRecording === 'video' && mediaStreamRef.current && (
-                        <video 
-                            srcObject={mediaStreamRef.current} 
+                    {isRecording === 'video' && (
+                        <video
+                            ref={previewVideoRef}
                             autoPlay 
                             muted 
                             className="h-10 w-16 rounded border bg-black object-cover" 
