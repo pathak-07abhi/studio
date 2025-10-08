@@ -54,22 +54,22 @@ Analyze the following data:
 - Well-being Metrics: {{{wellBeingMetrics}}}
 - Additional Context: {{{additionalContext}}}
 
-Generate a professional report. The report must be in a clear, tabular format using key-value pairs.
-Use concise language and ensure all text is left-aligned. Do not use any markdown.
+Generate a professional report. The report must be clear and concise.
+Ensure all text is left-aligned. Do not use any markdown or special formatting.
 
-The report MUST include the following sections with data presented as a table:
+The report MUST include the following sections, with each heading on its own line followed by the content on new lines:
 
 EXECUTIVE SUMMARY:
 [Provide a brief, one-sentence summary of the overall assessment.]
 
-ASSESSMENT TABLE:
-Emotional State: [Key finding from trends]
-Stress Level:    [Key finding from stress levels]
-Well-being Score: [Key finding from well-being metrics]
-Key Concern:     [Identify the primary concern, if any]
+ASSESSMENT:
+- Emotional State: [Key finding from trends]
+- Stress Level: [Key finding from stress levels]
+- Well-being Score: [Key finding from well-being metrics]
+- Key Concern: [Identify the primary concern, if any]
 
 RECOMMENDATIONS:
-[Provide a concise, bulleted list of 2-3 actionable recommendations.]
+- [Provide a concise, bulleted list of 2-3 actionable recommendations.]
 `,
 });
 

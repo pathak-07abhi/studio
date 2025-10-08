@@ -71,8 +71,8 @@ export default function ReportGenerator() {
               <CardTitle>Generated Assessment Report</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="prose prose-sm max-w-none rounded-md border bg-muted p-4 text-sm">
-                <pre className="whitespace-pre-wrap bg-transparent p-0 font-sans">{report}</pre>
+              <div className="whitespace-pre-wrap rounded-md border bg-muted p-4 font-sans text-sm">
+                {report}
               </div>
             </CardContent>
           </Card>
