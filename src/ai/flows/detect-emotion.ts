@@ -48,20 +48,21 @@ const prompt = ai.definePrompt({
   name: 'detectEmotionPrompt',
   input: {schema: DetectEmotionInputSchema},
   output: {schema: DetectEmotionOutputSchema},
-  prompt: `You are an expert AI trained to analyze human emotions from multimodal inputs. Your task is to detect the user's emotional state based on the provided video and audio.
+  prompt: `You are an expert AI psychologist trained in multi-modal emotion analysis. Your task is to detect the user's emotional state with high accuracy based on the provided video and audio.
 
-Analyze the user's facial expression, body language, and tone of voice.
-
+Analyze the following inputs for emotional cues:
 {{#if videoDataUri}}
-Video input: {{media url=videoDataUri}}
+- **Video Analysis:** Examine facial expressions (micro-expressions, eye contact, muscle tension), body language (posture, gestures), and overall demeanor.
+Video: {{media url=videoDataUri}}
 {{/if}}
 {{#if audioDataUri}}
-Audio input: {{media url=audioDataUri}}
+- **Audio Analysis:** Evaluate vocal tone, pitch, pace, volume, and any emotional inflections in the user's speech.
+Audio: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to detect are: "Happy", "Peaceful", "Fear", "Surprise", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
+Based on your comprehensive analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Happy", "Peaceful", "Fear", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
 
-Also, provide an overall confidence score for your entire prediction.
+Also, provide an overall confidence score for your entire prediction, reflecting how certain you are about the combined analysis.
 
 Return the result as a JSON object matching the output schema.
   `,
