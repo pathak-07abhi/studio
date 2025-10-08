@@ -90,65 +90,78 @@ export default function MonitorPage() {
     
     setIsAnalyzing(true);
     
-    const tracksToRecord: MediaStreamTrack[] = [];
-    if (isAudioOn) tracksToRecord.push(...stream.getAudioTracks());
-    if (isVideoOn) tracksToRecord.push(...stream.getVideoTracks());
+    try {
+      const tracksToRecord: MediaStreamTrack[] = [];
+      if (isAudioOn) tracksToRecord.push(...stream.getAudioTracks());
+      if (isVideoOn) tracksToRecord.push(...stream.getVideoTracks());
 
-    if (tracksToRecord.length === 0) {
-      setIsAnalyzing(false);
-      return;
-    }
-    
-    const mimeType = isVideoOn && isAudioOn ? 'video/webm;codecs=vp8,opus' : (isVideoOn ? 'video/webm' : 'audio/webm');
-    const tempStream = new MediaStream(tracksToRecord);
-    const tempRecorder = new MediaRecorder(tempStream, { mimeType });
-    const chunks: Blob[] = [];
-    
-    tempRecorder.ondataavailable = e => chunks.push(e.data);
-    
-    tempRecorder.onstop = async () => {
-        const blob = new Blob(chunks, { type: tempRecorder.mimeType });
-        try {
-            let payload: { videoDataUri?: string; audioDataUri?: string } = {};
-
-            if (isVideoOn && isAudioOn) {
-              const videoBlob = new Blob([blob], { type: "video/webm" });
-              payload.videoDataUri = await blobToDataUrl(videoBlob);
-              const audioBlob = new Blob([blob], { type: "audio/webm" });
-              payload.audioDataUri = await blobToDataUrl(audioBlob);
-            } else if (isVideoOn) {
-              payload.videoDataUri = await blobToDataUrl(blob);
-            } else if (isAudioOn) {
-              payload.audioDataUri = await blobToDataUrl(blob);
-            }
-
-
-            if(Object.keys(payload).length > 0) {
-              const result = await detectEmotion(payload);
-              setAnalysis(result);
-            } else {
-              setAnalysis(null);
-            }
-        } catch (error) {
-            console.error("Analysis failed:", error);
-            if(isMonitoring){
-              toast({
-                  variant: "destructive",
-                  title: "Analysis Failed",
-                  description: "Could not analyze the media stream.",
-              });
-            }
-        } finally {
-            setIsAnalyzing(false);
-        }
-    };
-    
-    tempRecorder.start();
-    setTimeout(() => {
-      if (tempRecorder.state === 'recording') {
-        tempRecorder.stop()
+      if (tracksToRecord.length === 0) {
+        setIsAnalyzing(false);
+        return;
       }
-    }, 2000); // Analyze a 2-second clip
+      
+      const mimeType = isVideoOn ? 'video/webm' : 'audio/webm';
+      const tempStream = new MediaStream(tracksToRecord);
+      const tempRecorder = new MediaRecorder(tempStream, { mimeType });
+      const chunks: Blob[] = [];
+      
+      tempRecorder.ondataavailable = e => chunks.push(e.data);
+      
+      tempRecorder.onstop = async () => {
+          try {
+              let payload: { videoDataUri?: string; audioDataUri?: string } = {};
+              
+              if(chunks.length === 0) {
+                setIsAnalyzing(false);
+                return;
+              }
+
+              const blob = new Blob(chunks, { type: tempRecorder.mimeType });
+              
+              if (isVideoOn) {
+                payload.videoDataUri = await blobToDataUrl(new Blob([blob], { type: 'video/webm' }));
+              }
+              if (isAudioOn) {
+                payload.audioDataUri = await blobToDataUrl(new Blob([blob], { type: 'audio/webm' }));
+              }
+
+              if(Object.keys(payload).length > 0) {
+                const result = await detectEmotion(payload);
+                setAnalysis(result);
+              } else {
+                setAnalysis(null);
+              }
+          } catch (error) {
+              console.error("Analysis failed inside onstop:", error);
+              if(isMonitoring){
+                toast({
+                    variant: "destructive",
+                    title: "Analysis Failed",
+                    description: "Could not analyze the media stream.",
+                });
+              }
+          } finally {
+              setIsAnalyzing(false);
+          }
+      };
+      
+      tempRecorder.start();
+      setTimeout(() => {
+        if (tempRecorder.state === 'recording') {
+          tempRecorder.stop()
+        }
+      }, 2000); // Analyze a 2-second clip
+    } catch (error) {
+        console.error("Analysis failed:", error);
+        if(isMonitoring){
+          toast({
+              variant: "destructive",
+              title: "Analysis Failed",
+              description: "Could not analyze the media stream.",
+          });
+        }
+        setIsAnalyzing(false);
+    }
   }, [isAnalyzing, isMonitoring, isVideoOn, isAudioOn, setAnalysis, toast, analysis]);
 
   useEffect(() => {
@@ -168,6 +181,9 @@ export default function MonitorPage() {
     };
     initialize();
     
+    if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+    }
     analysisIntervalRef.current = setInterval(() => {
         performAnalysis();
     }, 30000);
@@ -230,10 +246,9 @@ export default function MonitorPage() {
               });
               return;
             }
-
-            mediaRecorderRef.current = new MediaRecorder(streamToRecord, {
-                mimeType: isVideoOn ? 'video/webm' : 'audio/webm'
-            });
+            
+            const mimeType = isVideoOn && isAudioOn ? 'video/webm' : (isVideoOn ? 'video/webm' : 'audio/webm');
+            mediaRecorderRef.current = new MediaRecorder(streamToRecord, { mimeType });
 
             mediaRecorderRef.current.ondataavailable = (event) => {
                 if (event.data.size > 0) {
@@ -243,7 +258,7 @@ export default function MonitorPage() {
 
             mediaRecorderRef.current.onstop = () => {
                 const blob = new Blob(recordedChunksRef.current, {
-                    type: isVideoOn ? 'video/webm' : 'audio/webm'
+                    type: mediaRecorderRef.current?.mimeType
                 });
                 const url = URL.createObjectURL(blob);
                 setLastRecordingUrl(url);
