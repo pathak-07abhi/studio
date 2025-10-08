@@ -12,6 +12,7 @@ import { ArrowDown, MoveRight } from "lucide-react";
 export default function RootPage() {
   const bgImage = PlaceHolderImages.find((img) => img.id === "home-background-iss");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -25,8 +26,11 @@ export default function RootPage() {
     };
   }, []);
 
-  const parallaxX = (typeof window !== 'undefined' ? (mousePosition.x / window.innerWidth - 0.5) : 0) * 30;
-  const parallaxY = (typeof window !== 'undefined' ? (mousePosition.y / window.innerHeight - 0.5) : 0) * 30;
+  useEffect(() => {
+    const parallaxX = (mousePosition.x / window.innerWidth - 0.5) * 30;
+    const parallaxY = (mousePosition.y / window.innerHeight - 0.5) * 30;
+    setParallax({ x: parallaxX, y: parallaxY });
+  }, [mousePosition]);
 
 
   return (
@@ -39,7 +43,7 @@ export default function RootPage() {
           className="object-cover transition-transform duration-500 ease-out"
           data-ai-hint={bgImage.imageHint}
           style={{
-            transform: `scale(1.1) translate(${parallaxX}px, ${parallaxY}px)`,
+            transform: `scale(1.1) translate(${parallax.x}px, ${parallax.y}px)`,
           }}
           priority
         />
