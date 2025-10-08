@@ -39,7 +39,7 @@ type Activity = {
 
 type SessionLogEntry = {
     id: string;
-    emotion: string;
+    emotions: EmotionScore[];
     timestamp: number;
 };
 
@@ -114,15 +114,12 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       }].slice(-HISTORY_LENGTH));
       
       setSessionLog(prev => {
-        const lastLog = prev[0];
-        if (primaryEmotion && primaryEmotion.label !== lastLog?.emotion) {
-            return [{
-                id: Date.now().toString(),
-                emotion: primaryEmotion.label,
-                timestamp: Date.now(),
-            }, ...prev].slice(0, 15);
-        }
-        return prev;
+          const topThreeEmotions = [...data.emotions].sort((a, b) => b.score - a.score).slice(0, 3);
+          return [{
+              id: Date.now().toString(),
+              emotions: topThreeEmotions,
+              timestamp: Date.now(),
+          }, ...prev].slice(0, 15);
       });
 
     }

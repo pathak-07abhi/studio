@@ -20,6 +20,13 @@ const iconMap: { [key: string]: IconName } = {
   Fatigue: "Battery",
   Focus: "Target",
   Calm: "Wind",
+  Loneliness: "UserX",
+  Homesickness: "Home",
+  Depression: "Frown",
+  Anxiety: "BrainCircuit",
+  Irritability: "Angry",
+  "Mood Swings": "CandlestickChart",
+  "Emotional Distress": "ShieldAlert",
 };
 
 const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucideProps) => {
@@ -50,13 +57,23 @@ export default function SessionLog() {
                             sessionLog.map((log) => (
                             <div key={log.id} className="flex items-start gap-4">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                                    <DynamicIcon name={log.emotion} className="h-5 w-5 text-muted-foreground" />
+                                    <DynamicIcon name={log.emotions[0]?.label || 'analysis'} className="h-5 w-5 text-muted-foreground" />
                                 </div>
                                 <div className="flex-1">
-                                    <p className="font-medium">Primary Emotion Detected: <span className="text-primary">{log.emotion}</span></p>
-                                    <p className="text-xs text-muted-foreground pt-1">
-                                        {format(new Date(log.timestamp), 'HH:mm:ss')}
-                                    </p>
+                                    <div className="flex justify-between items-center">
+                                      <p className="font-medium">Analysis Complete</p>
+                                      <p className="text-xs text-muted-foreground">
+                                          {format(new Date(log.timestamp), 'HH:mm:ss')}
+                                      </p>
+                                    </div>
+                                    <ul className="text-sm text-muted-foreground pt-1 space-y-1">
+                                      {log.emotions.map(e => (
+                                        <li key={e.label} className="flex justify-between text-xs">
+                                          <span>{e.label}:</span>
+                                          <span className="font-mono">{e.score.toFixed(1)}%</span>
+                                        </li>
+                                      ))}
+                                    </ul>
                                 </div>
                             </div>
                             ))
