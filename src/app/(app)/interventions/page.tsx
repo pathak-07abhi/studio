@@ -1,7 +1,6 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
 import { interventionCategories } from "@/lib/data";
-import Link from "next/link";
 import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight, Leaf, Waves, Sun, Star } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import Image from "next/image";
