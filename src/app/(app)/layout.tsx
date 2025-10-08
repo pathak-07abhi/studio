@@ -33,14 +33,14 @@ export default function AppLayout({
         {children}
       </main>
       
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-4">
+      <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col gap-4">
         <Chatbot />
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
               variant="destructive"
               size="icon"
-              className="h-14 w-14 rounded-full shadow-lg"
+              className="h-12 w-12 md:h-14 md:w-14 rounded-full shadow-lg"
             >
               <ShieldAlert className="h-6 w-6" />
               <span className="sr-only">Emergency</span>

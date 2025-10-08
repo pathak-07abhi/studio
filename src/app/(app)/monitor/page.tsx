@@ -141,13 +141,17 @@ export default function MonitorPage() {
         const blob = new Blob(chunks, { type: tempRecorder.mimeType });
         try {
             const dataUri = await blobToDataUrl(blob);
-            const payload = isVideoOn ? { videoDataUri: dataUri } : { audioDataUri: dataUri };
+            let payload: { videoDataUri?: string; audioDataUri?: string } = {};
 
             if(isVideoOn && isAudioOn) {
               const videoBlob = new Blob([blob], {type: 'video/webm'});
               const audioBlob = new Blob([blob], {type: 'audio/webm'});
               payload.videoDataUri = await blobToDataUrl(videoBlob);
               payload.audioDataUri = await blobToDataUrl(audioBlob);
+            } else if (isVideoOn) {
+              payload.videoDataUri = dataUri;
+            } else if (isAudioOn) {
+              payload.audioDataUri = dataUri;
             }
 
             const result = await detectEmotion(payload);
@@ -225,6 +229,7 @@ export default function MonitorPage() {
         clearInterval(analysisIntervalRef.current);
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMonitoring, isVideoOn, isAudioOn]);
   
   useEffect(() => {
@@ -327,8 +332,11 @@ export default function MonitorPage() {
   
   const getProgressColor = (label: string) => {
     const lowerCaseLabel = label.toLowerCase();
-    if (lowerCaseLabel === 'anxiety' || lowerCaseLabel === 'stress' || lowerCaseLabel === 'fatigue' || lowerCaseLabel === 'sad') {
+    if (["anxiety", "stress", "fatigue", "sad", "anger", "fear"].includes(lowerCaseLabel)) {
         return "[&>div]:bg-destructive";
+    }
+    if (["happy", "peaceful", "calm", "focus"].includes(lowerCaseLabel)) {
+        return "[&>div]:bg-green-500";
     }
     return "";
   }
@@ -383,15 +391,15 @@ export default function MonitorPage() {
                 )}
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between">
-              <div className="flex items-center gap-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2 sm:gap-4">
                 <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null || isRecording}>
                   {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
-                  {isVideoOn ? "Video On" : "Video Off"}
+                  <span className="hidden sm:inline">{isVideoOn ? "Video On" : "Video Off"}</span>
                 </Button>
                 <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null || isRecording}>
                   {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
-                  {isAudioOn ? "Audio On" : "Audio Off"}
+                  <span className="hidden sm:inline">{isAudioOn ? "Audio On" : "Audio Off"}</span>
                 </Button>
               </div>
               <div className="flex items-center gap-2">
@@ -466,5 +474,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    

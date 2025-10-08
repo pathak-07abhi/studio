@@ -27,7 +27,7 @@ export default function ProfilePage() {
                     <CardDescription>Update your personal details.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <Avatar className="h-20 w-20">
                             {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={astronaut.name} data-ai-hint={userAvatar.imageHint} />}
                             <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
@@ -63,15 +63,15 @@ export default function ProfilePage() {
                     <CardDescription>Customize your application experience.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="flex items-center justify-between rounded-lg border p-4">
-                        <div>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
+                        <div className="mb-2 sm:mb-0">
                             <h3 className="font-medium">Push Notifications</h3>
                             <p className="text-sm text-muted-foreground">Receive alerts for high stress levels and new recommendations.</p>
                         </div>
                         <Switch defaultChecked />
                     </div>
-                     <div className="flex items-center justify-between rounded-lg border p-4">
-                        <div>
+                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
+                        <div className="mb-2 sm:mb-0">
                             <h3 className="font-medium">Data Retention</h3>
                             <p className="text-sm text-muted-foreground">Automatically delete local data older than 30 days.</p>
                         </div>
@@ -85,7 +85,7 @@ export default function ProfilePage() {
                     <CardTitle>Account Security</CardTitle>
                     <CardDescription>Manage your account security settings.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="flex flex-col sm:flex-row gap-2">
                     <Button variant="outline">Change Password</Button>
                     <Button variant="destructive">Delete Account</Button>
                 </CardContent>

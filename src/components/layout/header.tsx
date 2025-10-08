@@ -12,11 +12,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell, LifeBuoy, LogOut, Settings, User } from "lucide-react";
+import { Bell, LifeBuoy, LogOut, Settings, User, Menu } from "lucide-react";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -31,9 +32,43 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-      <Link href="/dashboard" className="mr-6">
+      <Link href="/dashboard" className="mr-6 hidden md:flex">
         <Logo />
       </Link>
+      
+      <Sheet>
+        <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="md:hidden">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Open navigation menu</span>
+            </Button>
+        </SheetTrigger>
+        <SheetContent side="left">
+            <nav className="grid gap-6 text-lg font-medium">
+                <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
+                    <Logo />
+                </Link>
+                {navItems.map((item) => (
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                            "transition-colors hover:text-foreground",
+                            pathname.startsWith(item.href)
+                                ? "text-foreground"
+                                : "text-muted-foreground"
+                        )}
+                    >
+                        {item.label}
+                    </Link>
+                ))}
+            </nav>
+        </SheetContent>
+      </Sheet>
+
+      <div className="md:hidden">
+        <Logo />
+      </div>
       
       <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
         {navItems.map((item) => (
@@ -52,7 +87,7 @@ export default function Header() {
         ))}
       </nav>
       
-      <div className="flex flex-1 items-center justify-end gap-4">
+      <div className="flex flex-1 items-center justify-end gap-2 md:gap-4">
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>

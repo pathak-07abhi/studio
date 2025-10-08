@@ -241,7 +241,7 @@ export default function Chatbot() {
       <DialogTrigger asChild>
         <Button
           size="icon"
-          className="h-14 w-14 rounded-full shadow-lg"
+          className="h-12 w-12 md:h-14 md:w-14 rounded-full shadow-lg"
         >
           <Bot className="h-6 w-6" />
           <span className="sr-only">Open TARS Chat</span>
