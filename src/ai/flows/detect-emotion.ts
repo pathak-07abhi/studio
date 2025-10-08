@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const EmotionScoreSchema = z.object({
-  label: z.string().describe('The emotion label (e.g., Calm, Focus, Anxiety).'),
+  label: z.enum(["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"]).describe('The emotion label.'),
   score: z.number().min(0).max(100).describe('The confidence score for the emotion, from 0 to 100.'),
 });
 
