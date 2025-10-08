@@ -73,11 +73,10 @@ export default function MonitorPage() {
   };
 
   const destroyWaveform = () => {
-    if (recordPluginRef.current) {
-        if(recordPluginRef.current.isRecording()){
-            recordPluginRef.current.stopRecording();
-        }
+    if (recordPluginRef.current?.isRecording()){
+        recordPluginRef.current.stopRecording();
     }
+    
     if (wavesurferRef.current) {
         wavesurferRef.current.destroy();
         wavesurferRef.current = null;
@@ -394,3 +393,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
