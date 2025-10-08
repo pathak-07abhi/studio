@@ -30,21 +30,15 @@ export default function RootPage() {
       setParallax({ x, y });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setShowScrollHint(false);
-      } else {
-        setShowScrollHint(true);
-      }
-
+      setShowScrollHint(window.scrollY < 50);
       if (window.scrollY > window.innerHeight / 2) {
         setShowFeatures(true);
       }
     };
-    window.addEventListener('scroll', handleScroll);
 
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
@@ -109,7 +103,10 @@ export default function RootPage() {
           </div>
         </main>
 
-        <footer className={cn("relative z-10 animate-fade-in-up py-10 transition-all duration-500", !showScrollHint && "opacity-0 translate-y-4")}>
+        <footer className={cn(
+          "relative z-10 animate-fade-in-up py-10 transition-all duration-500",
+          !showScrollHint && "opacity-0 translate-y-4"
+        )}>
             <div className="container mx-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
                 <p>Scroll to discover</p>
                 <ArrowDown className="h-5 w-5 animate-bounce" />
