@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
 import { useRealtimeData } from "@/context/realtime-data-provider";
+import SessionLog from "@/components/monitor/session-log";
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -318,67 +319,70 @@ export default function MonitorPage() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Live Feed</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
-              {!isVideoOn && hasCameraPermission && (
-                 <div className="absolute inset-0 flex items-center justify-center bg-black/80">
-                   <div className="rounded-full bg-background/20 p-4">
-                     <VideoOff className="h-12 w-12 text-white" />
-                   </div>
-                 </div>
-              )}
-              {hasCameraPermission === false && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                  <Alert variant="destructive" className="w-4/5">
-                    <VideoOff className="h-4 w-4" />
-                    <AlertTitle>Camera Access Required</AlertTitle>
-                    <AlertDescription>
-                      Please grant camera permissions to view the live feed.
-                    </AlertDescription>
-                  </Alert>
+        <div className="space-y-6">
+            <Card>
+            <CardHeader>
+                <CardTitle>Live Feed</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
+                <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
+                {!isVideoOn && hasCameraPermission && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+                    <div className="rounded-full bg-background/20 p-4">
+                        <VideoOff className="h-12 w-12 text-white" />
+                    </div>
+                    </div>
+                )}
+                {hasCameraPermission === false && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                    <Alert variant="destructive" className="w-4/5">
+                        <VideoOff className="h-4 w-4" />
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>
+                        Please grant camera permissions to view the live feed.
+                        </AlertDescription>
+                    </Alert>
+                    </div>
+                )}
+                <div className="absolute bottom-4 left-4 flex gap-2">
+                    {isRecording && (
+                    <>
+                        <Badge variant="destructive">RECORDING</Badge>
+                        <Badge variant="secondary" className="font-mono">{formatTime(recordingTime)}</Badge>
+                    </>
+                    )}
                 </div>
-              )}
-              <div className="absolute bottom-4 left-4 flex gap-2">
-                {isRecording && (
-                  <>
-                    <Badge variant="destructive">RECORDING</Badge>
-                    <Badge variant="secondary" className="font-mono">{formatTime(recordingTime)}</Badge>
-                  </>
-                )}
-              </div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2 sm:gap-4">
-                <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null || isRecording}>
-                  {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
-                  <span className="hidden sm:inline">{isVideoOn ? "Video On" : "Video Off"}</span>
-                </Button>
-                <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null || isRecording}>
-                  {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
-                  <span className="hidden sm:inline">{isAudioOn ? "Audio On" : "Audio Off"}</span>
-                </Button>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording} disabled={hasCameraPermission !== true}>
-                  {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
-                </Button>
-                {lastRecordingUrl && (
-                  <Button asChild variant="outline">
-                    <a href={lastRecordingUrl} download={getDownloadFilename()}>
-                      <Download className="mr-2 h-4 w-4" />
-                      Download
-                    </a>
-                  </Button>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2 sm:gap-4">
+                    <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null || isRecording}>
+                    {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
+                    <span className="hidden sm:inline">{isVideoOn ? "Video On" : "Video Off"}</span>
+                    </Button>
+                    <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null || isRecording}>
+                    {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
+                    <span className="hidden sm:inline">{isAudioOn ? "Audio On" : "Audio Off"}</span>
+                    </Button>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button size="icon" variant={isRecording ? "destructive" : "default"} onClick={toggleRecording} disabled={hasCameraPermission !== true}>
+                    {isRecording ? <PauseCircle className="h-6 w-6" /> : <PlayCircle className="h-6 w-6" />}
+                    </Button>
+                    {lastRecordingUrl && (
+                    <Button asChild variant="outline">
+                        <a href={lastRecordingUrl} download={getDownloadFilename()}>
+                        <Download className="mr-2 h-4 w-4" />
+                        Download
+                        </a>
+                    </Button>
+                    )}
+                </div>
+                </div>
+            </CardContent>
+            </Card>
+            <SessionLog />
+        </div>
       </div>
 
       <div className="lg:col-span-1">
@@ -428,5 +432,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    

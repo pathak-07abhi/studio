@@ -5,7 +5,7 @@ import { createContext, useContext, useState, ReactNode, useMemo, useCallback } 
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
 
-type EmotionLabel = "Happy" | "Peaceful" | "Fear" | "Surprise" | "Sad" | "Anger" | "Stress" | "Fatigue" | "Focus";
+type EmotionLabel = "Happy" | "Peaceful" | "Fear" | "Surprise" | "Sad" | "Anger" | "Stress" | "Fatigue" | "Focus" | "Calm";
 
 type EmotionScore = {
   label: string;
@@ -37,12 +37,19 @@ type Activity = {
   icon: string;
 };
 
+type SessionLogEntry = {
+    id: string;
+    emotion: string;
+    timestamp: number;
+};
+
 interface RealtimeDataContextType {
   analysis: DetectEmotionOutput | null;
   setAnalysis: (data: DetectEmotionOutput | null) => void;
   latestMetrics: Metrics;
   history: HistoryPoint[];
   activityFeed: Activity[];
+  sessionLog: SessionLogEntry[];
   hasMonitoringData: boolean;
   recommendations: string[];
   recommendedInterventions: Intervention[];
@@ -58,17 +65,19 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
   
   const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
 
-    if (data && data.emotions) {
+    if (data && data.emotions && data.emotions.length > 0) {
       const getScore = (label: EmotionLabel) => data.emotions.find(e => e.label === label)?.score || 0;
       
+      const primaryEmotion = [...data.emotions].sort((a, b) => b.score - a.score)[0];
       const stressScore = getScore("Stress");
       const focusScore = getScore("Focus");
       
-      const positiveEmotions = ["Happy", "Peaceful", "Focus"];
+      const positiveEmotions = ["Happy", "Peaceful", "Focus", "Calm"];
       const negativeEmotions = ["Fear", "Sad", "Anger", "Stress", "Fatigue"];
       
       const moodScore = (data.emotions
@@ -103,6 +112,19 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
         mood: moodScore,
         timestamp: Date.now(),
       }].slice(-HISTORY_LENGTH));
+      
+      setSessionLog(prev => {
+        const lastLog = prev[0];
+        if (primaryEmotion && primaryEmotion.label !== lastLog?.emotion) {
+            return [{
+                id: Date.now().toString(),
+                emotion: primaryEmotion.label,
+                timestamp: Date.now(),
+            }, ...prev].slice(0, 15);
+        }
+        return prev;
+      });
+
     }
   }, []);
 
@@ -117,7 +139,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     const stress = getScore("Stress") ?? null;
     const focus = getScore("Focus") ?? null;
     
-    const positiveEmotions = ["Happy", "Peaceful", "Focus"];
+    const positiveEmotions = ["Happy", "Peaceful", "Focus", "Calm"];
     const negativeEmotions = ["Fear", "Sad", "Anger", "Stress", "Fatigue"];
       
     const moodScore = (analysis.emotions
@@ -169,6 +191,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     latestMetrics,
     history,
     activityFeed,
+    sessionLog,
     hasMonitoringData: history.length > 0,
     recommendations,
     recommendedInterventions,
