@@ -21,6 +21,7 @@ export default function MonitorPage() {
   const [lastRecordingUrl, setLastRecordingUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<DetectEmotionOutput | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isMonitoring, setIsMonitoring] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -62,7 +63,7 @@ export default function MonitorPage() {
   const destroyWaveform = () => {
     if (wavesurferRef.current) {
         const record = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin;
-        if (record) {
+        if (record && record.isRecording()) {
           record.stopRecording();
         }
         wavesurferRef.current.destroy();
@@ -111,31 +112,55 @@ export default function MonitorPage() {
   }
 
   const performAnalysis = async () => {
-    if (!videoRef.current?.srcObject || !isRecording || isAnalyzing) {
+    if (!mediaStreamRef.current || !isMonitoring || isAnalyzing) {
         return;
     }
 
-    const stream = videoRef.current.srcObject as MediaStream;
+    const stream = mediaStreamRef.current;
     if (!stream.active) return;
     
     setIsAnalyzing(true);
     
-    const tempRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    // Capture both audio and video if available
+    const tracksToRecord: MediaStreamTrack[] = [];
+    if (isAudioOn) tracksToRecord.push(...stream.getAudioTracks());
+    if (isVideoOn) tracksToRecord.push(...stream.getVideoTracks());
+
+    if (tracksToRecord.length === 0) {
+      setIsAnalyzing(false);
+      return;
+    }
+
+    const tempStream = new MediaStream(tracksToRecord);
+    const tempRecorder = new MediaRecorder(tempStream, { mimeType: isVideoOn ? 'video/webm' : 'audio/webm' });
     const chunks: Blob[] = [];
+    
     tempRecorder.ondataavailable = e => chunks.push(e.data);
+    
     tempRecorder.onstop = async () => {
-        const videoBlob = new Blob(chunks, { type: 'video/webm' });
+        const blob = new Blob(chunks, { type: tempRecorder.mimeType });
         try {
-            const videoDataUri = await blobToDataUrl(videoBlob);
-            const result = await detectEmotion({ videoDataUri: videoDataUri });
+            const dataUri = await blobToDataUrl(blob);
+            const payload = isVideoOn ? { videoDataUri: dataUri } : { audioDataUri: dataUri };
+
+            if(isVideoOn && isAudioOn) {
+              const videoBlob = new Blob([blob], {type: 'video/webm'});
+              const audioBlob = new Blob([blob], {type: 'audio/webm'});
+              payload.videoDataUri = await blobToDataUrl(videoBlob);
+              payload.audioDataUri = await blobToDataUrl(audioBlob);
+            }
+
+            const result = await detectEmotion(payload);
             setAnalysis(result);
         } catch (error) {
             console.error("Analysis failed:", error);
-            toast({
-                variant: "destructive",
-                title: "Analysis Failed",
-                description: "Could not analyze the video stream.",
-            });
+            if(isMonitoring){
+              toast({
+                  variant: "destructive",
+                  title: "Analysis Failed",
+                  description: "Could not analyze the media stream.",
+              });
+            }
         } finally {
             setIsAnalyzing(false);
         }
@@ -154,6 +179,7 @@ export default function MonitorPage() {
     const initialize = async () => {
       const stream = await getCameraStream();
       if (isMounted && stream) {
+        setIsMonitoring(true);
         if (isAudioOn) {
             setupWaveform(new MediaStream(stream.getAudioTracks()));
         }
@@ -181,6 +207,25 @@ export default function MonitorPage() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (isMonitoring && (isVideoOn || isAudioOn)) {
+      performAnalysis(); // Initial analysis
+      analysisIntervalRef.current = setInterval(performAnalysis, 5000); // Every 5 seconds
+    } else {
+      if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+        analysisIntervalRef.current = null;
+      }
+      setAnalysis(null); // Clear analysis when monitoring stops
+    }
+  
+    return () => {
+      if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+      }
+    };
+  }, [isMonitoring, isVideoOn, isAudioOn]);
   
   useEffect(() => {
     if (isRecording) {
@@ -204,16 +249,12 @@ export default function MonitorPage() {
 
   const toggleRecording = () => {
     if(isRecording){
-        if (analysisIntervalRef.current) {
-            clearInterval(analysisIntervalRef.current);
-            analysisIntervalRef.current = null;
-        }
         if(mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
             mediaRecorderRef.current.stop();
         }
+        setIsRecording(false);
     } else {
         setLastRecordingUrl(null);
-        setAnalysis(null);
         
         if (mediaStreamRef.current) {
             recordedChunksRef.current = [];
@@ -253,14 +294,9 @@ export default function MonitorPage() {
             };
 
             mediaRecorderRef.current.start();
-        }
-        
-        if (isVideoOn) {
-            performAnalysis(); // initial analysis
-            analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
+            setIsRecording(true);
         }
     }
-    setIsRecording(!isRecording);
   };
 
   const toggleVideo = () => {
@@ -407,7 +443,7 @@ export default function MonitorPage() {
                     ))
                 ) : (
                     <div className="text-center text-sm text-muted-foreground">
-                        {isRecording && isVideoOn ? "Waiting for first analysis..." : "Start video recording to see analysis."}
+                        {isMonitoring && (isAudioOn || isVideoOn) ? "Waiting for first analysis..." : "Enable video or audio to see analysis."}
                     </div>
                 )}
               </div>
@@ -430,4 +466,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
     
