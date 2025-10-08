@@ -180,8 +180,10 @@ export default function MonitorPage() {
 
   useEffect(() => {
     if (isMonitoring && (isVideoOn || isAudioOn)) {
-      performAnalysis(); // Initial analysis
-      analysisIntervalRef.current = setInterval(performAnalysis, 15000); // Every 15 seconds
+      if (!isAnalyzing) {
+        performAnalysis(); // Initial analysis
+      }
+      analysisIntervalRef.current = setInterval(performAnalysis, 30000); // Every 30 seconds
     } else {
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
@@ -196,7 +198,7 @@ export default function MonitorPage() {
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMonitoring, isVideoOn, isAudioOn]);
+  }, [isMonitoring, isVideoOn, isAudioOn, isAnalyzing]);
   
   useEffect(() => {
     if (isRecording) {
