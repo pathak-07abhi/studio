@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent that analyzes user's emotional state in real-time through audio and video inputs.
@@ -49,7 +50,7 @@ const prompt = ai.definePrompt({
   output: {schema: DetectEmotionOutputSchema},
   prompt: `You are an expert AI trained to analyze human emotions from multimodal inputs. Your task is to detect the user's emotional state based on the provided video and audio.
 
-Analyze the user's facial expression, body language from the video, and their tone of voice from the audio.
+Analyze the user's facial expression, body language, and tone of voice.
 
 {{#if videoDataUri}}
 Video input: {{media url=videoDataUri}}
@@ -58,14 +59,7 @@ Video input: {{media url=videoDataUri}}
 Audio input: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The list of primary emotions to detect are: "Happy", "Peaceful", "Fear", "Surprise", "Sad", "Anger", "Stress", "Fatigue", "Focus". You should also identify and score more specific emotions from the following list if they are prominent:
-
-- Happy: Content, Cheerful, Proud, Confident, Silly, Energetic, Excited, Enthusiastic, Eager, Hopeful, Optimistic, Elation
-- Peaceful: Calm, Loving, Affectionate, Trusting, Relaxed, Thoughtful, Caring, Thankful, Accepted, Valued, Inspired, Passionate
-- Fear: Shy, Nervous, Worried, Anxious, Regret, Excluded, Insecure, Embarrassed, Scared, Frightened, Terrified, Panic
-- Surprise: Startled, Confused, Shocked, Overwhelmed, Speechless, Curious, Amazed, Moved, Awe-struck, Crushed, Stunned, Bewildered
-- Sad: Bored, Tired, Lonely, Guilty, Disappointed, Hurt, Insignificant, Inferior, Rejected, Hopeless, Depressed, Miserable
-- Anger: Annoyed, Frustrated, Irritated, Jealous, Offended, Mad, Disgusted, Hateful, Furious, Agitated, Enraged, Hostile
+Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to detect are: "Happy", "Peaceful", "Fear", "Surprise", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
 
 Also, provide an overall confidence score for your entire prediction.
 
