@@ -17,7 +17,7 @@ import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -44,6 +44,7 @@ export default function Header() {
             </Button>
         </SheetTrigger>
         <SheetContent side="left">
+            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <nav className="grid gap-6 text-lg font-medium">
                 <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
                     <Logo />
