@@ -29,13 +29,15 @@ export default function MonitorPage() {
   const waveformContainerRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
-  const recordPluginRef = useRef<any>(null);
+  
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
 
   const { toast } = useToast();
 
-  const setupWaveform = async () => {
-    if (waveformContainerRef.current && mediaStreamRef.current) {
+  const setupWaveform = (stream: MediaStream) => {
+    if (waveformContainerRef.current) {
         if(wavesurferRef.current){
             wavesurferRef.current.destroy();
         }
@@ -52,31 +54,14 @@ export default function MonitorPage() {
             interact: false,
         });
 
-        recordPluginRef.current = wavesurferRef.current.registerPlugin(RecordPlugin.create({
-            scrollingWaveform: true,
-            audioBitsPerSecond: 128000,
-        }));
-
-        recordPluginRef.current.on('record-end', (blob: Blob) => {
-            const url = URL.createObjectURL(blob);
-            setLastRecordingUrl(url);
-            toast({
-                title: "Recording Stopped",
-                description: "Your video has been recorded and is ready for download.",
-            });
-        });
-        
-        if(isRecording){
-          recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
-        }
+        // Use the stream for the waveform
+        const audioContext = new AudioContext();
+        const source = audioContext.createMediaStreamSource(stream);
+        wavesurferRef.current.load(source as unknown as string | HTMLMediaElement, undefined);
     }
   };
 
   const destroyWaveform = () => {
-    if (recordPluginRef.current?.isRecording()){
-        recordPluginRef.current.stopRecording();
-    }
-    
     if (wavesurferRef.current) {
         wavesurferRef.current.destroy();
         wavesurferRef.current = null;
@@ -168,10 +153,13 @@ export default function MonitorPage() {
       const stream = await getCameraStream();
       if (isMounted && stream) {
         if (isAudioOn) {
-            setupWaveform();
-        } else {
-             stream.getAudioTracks().forEach(track => track.enabled = false);
-             setIsAudioOn(false);
+            setupWaveform(new MediaStream(stream.getAudioTracks()));
+        }
+        if (!isVideoOn) {
+             stream.getVideoTracks().forEach(track => track.enabled = false);
+        }
+        if(!isAudioOn) {
+            stream.getAudioTracks().forEach(track => track.enabled = false);
         }
       }
     };
@@ -218,17 +206,57 @@ export default function MonitorPage() {
             clearInterval(analysisIntervalRef.current);
             analysisIntervalRef.current = null;
         }
-        if(recordPluginRef.current && recordPluginRef.current.isRecording()){
-            recordPluginRef.current.stopRecording();
+        if(mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+            mediaRecorderRef.current.stop();
         }
     } else {
         setLastRecordingUrl(null);
         setAnalysis(null);
-        if(recordPluginRef.current && !recordPluginRef.current.isRecording()){
-             recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
+        
+        if (mediaStreamRef.current) {
+            recordedChunksRef.current = [];
+            const streamToRecord = new MediaStream();
+            if(isVideoOn) mediaStreamRef.current.getVideoTracks().forEach(t => streamToRecord.addTrack(t));
+            if(isAudioOn) mediaStreamRef.current.getAudioTracks().forEach(t => streamToRecord.addTrack(t));
+            
+            if (streamToRecord.getTracks().length === 0) {
+              toast({
+                variant: 'destructive',
+                title: 'Nothing to record',
+                description: 'Please enable video or audio to start recording.'
+              });
+              return;
+            }
+
+            mediaRecorderRef.current = new MediaRecorder(streamToRecord, {
+                mimeType: isVideoOn ? 'video/webm' : 'audio/webm'
+            });
+
+            mediaRecorderRef.current.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunksRef.current.push(event.data);
+                }
+            };
+
+            mediaRecorderRef.current.onstop = () => {
+                const blob = new Blob(recordedChunksRef.current, {
+                    type: isVideoOn ? 'video/webm' : 'audio/webm'
+                });
+                const url = URL.createObjectURL(blob);
+                setLastRecordingUrl(url);
+                toast({
+                    title: "Recording Stopped",
+                    description: "Your recording is ready for download.",
+                });
+            };
+
+            mediaRecorderRef.current.start();
         }
-        performAnalysis(); // initial analysis
-        analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
+        
+        if (isVideoOn) {
+            performAnalysis(); // initial analysis
+            analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
+        }
     }
     setIsRecording(!isRecording);
   };
@@ -251,7 +279,7 @@ export default function MonitorPage() {
             audioTracks[0].enabled = newAudioState;
             setIsAudioOn(newAudioState);
             if(newAudioState){
-                setupWaveform();
+                setupWaveform(new MediaStream(audioTracks));
             } else {
                 destroyWaveform();
             }
@@ -272,6 +300,13 @@ export default function MonitorPage() {
     const remainingSeconds = seconds % 60;
     return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
   };
+  
+  const getDownloadFilename = () => {
+    const timestamp = new Date().toISOString();
+    const extension = isVideoOn ? 'webm' : 'webm'; // MediaRecorder produces webm for both
+    return `recording-${timestamp}.${extension}`;
+  }
+
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -312,11 +347,11 @@ export default function MonitorPage() {
             </div>
             <div className="mt-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null}>
+                <Button variant="outline" onClick={toggleVideo} disabled={hasCameraPermission === null || isRecording}>
                   {isVideoOn ? <Video className="mr-2 h-4 w-4" /> : <VideoOff className="mr-2 h-4 w-4" />}
                   {isVideoOn ? "Video On" : "Video Off"}
                 </Button>
-                <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null}>
+                <Button variant="outline" onClick={toggleAudio} disabled={hasCameraPermission === null || isRecording}>
                   {isAudioOn ? <Mic className="mr-2 h-4 w-4" /> : <MicOff className="mr-2 h-4 w-4" />}
                   {isAudioOn ? "Audio On" : "Audio Off"}
                 </Button>
@@ -327,7 +362,7 @@ export default function MonitorPage() {
                 </Button>
                 {lastRecordingUrl && (
                   <Button asChild variant="outline">
-                    <a href={lastRecordingUrl} download={`recording-${new Date().toISOString()}.webm`}>
+                    <a href={lastRecordingUrl} download={getDownloadFilename()}>
                       <Download className="mr-2 h-4 w-4" />
                       Download
                     </a>
@@ -358,7 +393,7 @@ export default function MonitorPage() {
                 Emotion Detection
               </h3>
               <div className="space-y-3">
-                {analysis && analysis.emotions.length > 0 ? (
+                {analysis && analysis.emotions && analysis.emotions.length > 0 ? (
                     analysis.emotions.map((emotion) => (
                         <div key={emotion.label}>
                             <div className="mb-1 flex justify-between text-sm">
@@ -370,7 +405,7 @@ export default function MonitorPage() {
                     ))
                 ) : (
                     <div className="text-center text-sm text-muted-foreground">
-                        {isRecording ? "Waiting for first analysis..." : "Start recording to see analysis."}
+                        {isRecording && isVideoOn ? "Waiting for first analysis..." : "Start video recording to see analysis."}
                     </div>
                 )}
               </div>
@@ -382,8 +417,8 @@ export default function MonitorPage() {
               </h3>
               <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
                 <span>Overall Prediction Confidence</span>
-                <Badge variant={analysis ? "secondary" : "outline"}>
-                    {analysis ? `${analysis.overallConfidence.toFixed(1)}%` : "N/A"}
+                <Badge variant={analysis && analysis.overallConfidence ? "secondary" : "outline"}>
+                    {analysis && analysis.overallConfidence ? `${analysis.overallConfidence.toFixed(1)}%` : "N/A"}
                 </Badge>
               </div>
             </div>
@@ -392,6 +427,3 @@ export default function MonitorPage() {
       </div>
     </div>
   );
-}
-
-    
