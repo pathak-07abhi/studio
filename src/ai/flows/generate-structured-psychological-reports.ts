@@ -46,7 +46,7 @@ const prompt = ai.definePrompt({
   name: 'generateStructuredPsychologicalReportPrompt',
   input: {schema: GenerateStructuredPsychologicalReportInputSchema},
   output: {schema: GenerateStructuredPsychologicalReportOutputSchema},
-  prompt: `You are an AI that generates structured psychological reports for astronauts.
+  prompt: `You are an AI that generates structured psychological reports for astronauts. Your responses must be concise, accurate, and use as few words as possible.
 
 Analyze the following data:
 - Emotional State Trends: {{{emotionalStateTrends}}}
@@ -54,22 +54,22 @@ Analyze the following data:
 - Well-being Metrics: {{{wellBeingMetrics}}}
 - Additional Context: {{{additionalContext}}}
 
-Generate a professional report. The report must be clear and concise.
+Generate a professional report. The report must be clear, concise, and strictly adhere to the format below.
 Ensure all text is left-aligned. Do not use any markdown or special formatting.
 
 The report MUST include the following sections, with each heading on its own line followed by the content on new lines:
 
 EXECUTIVE SUMMARY:
-[Provide a brief, one-sentence summary of the overall assessment.]
+[Provide a brief, one-sentence summary of the overall assessment. Be direct and to the point.]
 
 ASSESSMENT:
-- Emotional State: [Key finding from trends]
-- Stress Level: [Key finding from stress levels]
-- Well-being Score: [Key finding from well-being metrics]
-- Key Concern: [Identify the primary concern, if any]
+- Emotional State: [Key finding from trends. Use minimal words.]
+- Stress Level: [Key finding from stress levels. Use minimal words.]
+- Well-being Score: [Key finding from well-being metrics. Use minimal words.]
+- Key Concern: [Identify the primary concern, if any. Be very concise.]
 
 RECOMMENDATIONS:
-- [Provide a concise, bulleted list of 2-3 actionable recommendations.]
+- [Provide a concise, bulleted list of 2-3 actionable recommendations. Each recommendation should be short and direct.]
 `,
 });
 
