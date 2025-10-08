@@ -1,8 +1,9 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef } from 'react';
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
+import { getInterventionRecommendations } from '@/ai/flows/adaptive-intervention-recommendations';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
 
 type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
@@ -66,7 +67,22 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
+  const recommendationCooldown = useRef(false);
   
+  const setRecommendedInterventions = useCallback((recs: string[], emotionalState: string) => {
+    setRecommendations(recs);
+    if (recs.length > 0 && emotionalState) {
+        setActivityFeed(prev => [{
+            id: Date.now().toString(),
+            type: 'log',
+            title: 'Recommendations Generated',
+            description: `AI suggestions for feeling ${emotionalState.toLowerCase()}.`,
+            timestamp: Date.now(),
+            icon: 'Wand2',
+        }, ...prev].slice(0, 10));
+    }
+  }, []);
+
   const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
 
@@ -75,24 +91,20 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       
       const primaryEmotion = [...data.emotions].sort((a, b) => b.score - a.score)[0];
       const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
-      const focusScore = getScore("Focus") || 0;
+      const focusScore = 0; // Focus is not a returned emotion
       
-      const positiveEmotions: EmotionLabel[] = []; // No positive emotions in the new list
       const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
       
-      const moodScore = (data.emotions
-        .filter(e => positiveEmotions.includes(e.label as EmotionLabel))
-        .reduce((acc, e) => acc + e.score, 0) 
-        - data.emotions
+      const moodScore = (100 - (data.emotions
         .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
-        .reduce((acc, e) => acc + e.score, 0)
-        + 100) / 2; // Scale to 0-100
+        .reduce((acc, e) => acc + e.score, 0) / (data.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel)).length || 1)
+      )) || 50;
 
       if (stressScore > 75) {
         setActivityFeed(prev => {
             const lastActivity = prev[0];
             // Avoid flooding the feed with the same alert
-            if(lastActivity?.type === 'alert' && (lastActivity.title.includes('High Stress') || lastActivity.title.includes('High Anxiety'))){
+            if(lastActivity?.type === 'alert' && lastActivity.title.includes('High Anxiety/Stress Detected')){
                 return prev;
             }
             return [{
@@ -104,6 +116,18 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
                 icon: 'ShieldAlert',
             }, ...prev].slice(0, 10);
         });
+
+        // Trigger recommendation flow if not on cooldown
+        if (!recommendationCooldown.current) {
+            recommendationCooldown.current = true;
+            getInterventionRecommendations({ emotionalState: primaryEmotion.label })
+                .then(result => {
+                    setRecommendedInterventions(result.recommendations, primaryEmotion.label);
+                })
+                .catch(e => console.error("Failed to get auto-recommendations", e));
+            // Set cooldown for 5 minutes
+            setTimeout(() => { recommendationCooldown.current = false; }, 5 * 60 * 1000);
+        }
       }
 
       setHistory(prev => [...prev, {
@@ -123,7 +147,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       });
 
     }
-  }, []);
+  }, [setRecommendedInterventions]);
 
   const latestMetrics = useMemo((): Metrics => {
     if (!analysis || !analysis.emotions || analysis.emotions.length === 0) {
@@ -134,16 +158,16 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
 
     const stress = getScore("Anxiety") || getScore("Emotional Distress") || null;
-    const focus = getScore("Focus") ?? null;
+    const focus = null; // No "Focus" emotion
     
     const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
       
     const moodScore = (100 - (analysis.emotions
       .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
-      .reduce((acc, e) => acc + e.score, 0) / negativeEmotions.length)
+      .reduce((acc, e) => acc + e.score, 0) / (analysis.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel)).length || 1))
      ) || 50;
 
-    const wellBeing = (100 - (stress ?? 0) + (focus ?? 0) + moodScore) / 3;
+    const wellBeing = (100 - (stress ?? 0) + moodScore) / 2;
 
     return {
       primaryEmotion,
@@ -158,25 +182,21 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const recommendedInterventions = useMemo(() => {
     if (recommendations.length === 0) return [];
     
-    // Simple mapping from recommendation text to intervention object
-    return recommendations.map(recText => {
+    const matchedInterventions = recommendations.map(recText => {
       const found = allInterventions.find(iv => recText.toLowerCase().includes(iv.title.toLowerCase()));
       return found;
-    }).filter((item): item is Intervention => !!item).slice(0, 4);
+    }).filter((item): item is Intervention => !!item);
+    
+    // Remove duplicates
+    const uniqueInterventions = Array.from(new Set(matchedInterventions.map(a => a.id)))
+        .map(id => {
+            return matchedInterventions.find(a => a.id === id) as Intervention
+        });
+        
+    return uniqueInterventions.slice(0, 4);
 
   }, [recommendations]);
 
-  const setRecommendedInterventions = useCallback((recs: string[], emotionalState: string) => {
-    setRecommendations(recs);
-    setActivityFeed(prev => [{
-        id: Date.now().toString(),
-        type: 'log',
-        title: 'Recommendations Generated',
-        description: `AI suggestions for feeling ${emotionalState.toLowerCase()}.`,
-        timestamp: Date.now(),
-        icon: 'Wand2',
-    }, ...prev].slice(0, 10));
-  }, []);
 
   const value = {
     analysis,

@@ -23,7 +23,7 @@ export default function InterventionRecommender() {
 
     setIsLoading(true);
     setError(null);
-    setRecommendedInterventions([]);
+    setRecommendedInterventions([], "");
 
     try {
       const result = await getInterventionRecommendations({ emotionalState: selectedState });
