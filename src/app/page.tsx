@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -24,8 +25,8 @@ export default function RootPage() {
     };
   }, []);
 
-  const parallaxX = (mousePosition.x / (typeof window !== 'undefined' ? window.innerWidth : 1) - 0.5) * 30;
-  const parallaxY = (mousePosition.y / (typeof window !== 'undefined' ? window.innerHeight : 1) - 0.5) * 30;
+  const parallaxX = (typeof window !== 'undefined' ? (mousePosition.x / window.innerWidth - 0.5) : 0) * 30;
+  const parallaxY = (typeof window !== 'undefined' ? (mousePosition.y / window.innerHeight - 0.5) : 0) * 30;
 
 
   return (
@@ -40,6 +41,7 @@ export default function RootPage() {
           style={{
             transform: `scale(1.1) translate(${parallaxX}px, ${parallaxY}px)`,
           }}
+          priority
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
@@ -63,7 +65,7 @@ export default function RootPage() {
 
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
         <div className="container mx-auto max-w-5xl animate-fade-in-up">
-          <h1 className="text-4xl font-bold tracking-tighter sm:text-7xl">
+          <h1 className="text-4xl font-bold tracking-tighter sm:text-7xl [text-shadow:0_2px_10px_hsl(var(--background)/0.5)]">
             AI-Powered Support
             <br />
             <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">for Deep Space Missions</span>
