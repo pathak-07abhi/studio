@@ -33,7 +33,7 @@
     {
       "id": "intervention-breathing-478",
       "description": "Image for 4-7-8 breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1444703686981-a3abbc4d42e2?q=80&w=1080",
       "imageHint": "night sky"
     },
     {
@@ -49,22 +49,16 @@
       "imageHint": "balanced stones"
     },
     {
-      "id": "intervention-breathing-pursed-lip",
-      "description": "Image for pursed-lip breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1501862702633-3C7543a6f743?q=80&w=1080",
-      "imageHint": "calm sea"
-    },
-    {
       "id": "intervention-mindfulness-body-scan",
       "description": "Image for body scan meditation",
-      "imageUrl": "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?q=80&w=1080",
-      "imageHint": "medical examination"
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1080",
+      "imageHint": "yoga stretch"
     },
     {
       "id": "intervention-mindfulness-observation",
       "description": "Image for mindful observation exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1528752293386-8a383545b736?q=80&w=1080",
-      "imageHint": "eye close-up"
+      "imageUrl": "https://images.unsplash.com/photo-1472457897821-70d3819a0e24?q=80&w=1080",
+      "imageHint": "magnifying glass"
     },
     {
       "id": "intervention-mindfulness-kindness",
@@ -79,16 +73,10 @@
       "imageHint": "forest path"
     },
     {
-      "id": "intervention-mindfulness-eating",
-      "description": "Image for mindful eating exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1547573854-74d2a71d0826?q=80&w=1080",
-      "imageHint": "healthy food"
-    },
-    {
       "id": "intervention-positive-psychology-gratitude",
       "description": "Image for gratitude journal exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1558556401-9401943872a7?q=80&w=1080",
-      "imageHint": "writing journal"
+      "imageUrl": "https://images.unsplash.com/photo-1587216142998-04d8f2801483?q=80&w=1080",
+      "imageHint": "journal sunrise"
     },
     {
       "id": "intervention-positive-psychology-three-things",
@@ -105,14 +93,8 @@
     {
       "id": "intervention-positive-psychology-savoring",
       "description": "Image for savoring the moment",
-      "imageUrl": "https://images.unsplash.com/photo-1604937452147-a41496374720?q=80&w=1080",
-      "imageHint": "enjoying coffee"
-    },
-    {
-      "id": "intervention-positive-psychology-acts-kindness",
-      "description": "Image for random acts of kindness",
-      "imageUrl": "https://images.unsplash.com/photo-1515281243638-b7d1f5def795?q=80&w=1080",
-      "imageHint": "helping hand"
+      "imageUrl": "https://images.unsplash.com/photo-1545665373-3c6b61826139?q=80&w=1080",
+      "imageHint": "enjoying sunset"
     },
     {
       "id": "intervention-grounding-54321",
@@ -137,18 +119,6 @@
       "description": "Image for holding a comfort object",
       "imageUrl": "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?q=80&w=1080",
       "imageHint": "smooth stone"
-    },
-    {
-      "id": "intervention-grounding-sound",
-      "description": "Image for listening to grounding sounds",
-      "imageUrl": "https://images.unsplash.com/photo-1507878866276-a9477fd7e5b3?q=80&w=1080",
-      "imageHint": "headphones music"
-    },
-    {
-      "id": "intervention-grounding-scent",
-      "description": "Image for focusing on a pleasant scent",
-      "imageUrl": "https://images.unsplash.com/photo-1594535178858-a7549c7143a1?q=80&w=1080",
-      "imageHint": "smelling flower"
     }
   ]
 }
