@@ -23,6 +23,30 @@
       "description": "Placeholder for the live video feed",
       "imageUrl": "https://images.unsplash.com/photo-1554936970-ce06538caf54?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3ZWJjYW0lMjB2aWV3fGVufDB8fHx8MTc1OTQyOTk0MXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "webcam view"
+    },
+    {
+      "id": "intervention-breathing",
+      "description": "Image for breathing exercises intervention",
+      "imageUrl": "https://picsum.photos/seed/breathing/600/400",
+      "imageHint": "calm nature"
+    },
+    {
+      "id": "intervention-grounding",
+      "description": "Image for grounding techniques intervention",
+      "imageUrl": "https://picsum.photos/seed/grounding/600/400",
+      "imageHint": "forest floor"
+    },
+    {
+      "id": "intervention-mindfulness",
+      "description": "Image for mindfulness activities intervention",
+      "imageUrl": "https://picsum.photos/seed/mindfulness/600/400",
+      "imageHint": "zen garden"
+    },
+    {
+      "id": "intervention-positive-psychology",
+      "description": "Image for positive psychology intervention",
+      "imageUrl": "https://picsum.photos/seed/positive/600/400",
+      "imageHint": "sunshine person"
     }
   ]
 }

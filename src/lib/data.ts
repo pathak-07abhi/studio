@@ -25,8 +25,8 @@ export const activityFeed: { id: number; type: string; title: string; descriptio
 ];
 
 export const interventions = [
-  { id: 'breathing', title: 'Breathing Exercises', description: 'Guided sessions to calm your nervous system.', icon: 'Wind' },
-  { id: 'grounding', title: 'Grounding Techniques', description: 'Reconnect with the present moment.', icon: 'Anchor' },
-  { id: 'mindfulness', title: 'Mindfulness Activities', description: 'Cultivate awareness and reduce stress.', icon: 'BrainCircuit' },
-  { id: 'positive-psychology', title: 'Positive Psychology', description: 'Focus on strengths and positive experiences.', icon: 'Sparkles' },
+  { id: 'breathing', title: 'Breathing Exercises', description: 'Guided sessions to calm your nervous system.', icon: 'Wind', imageId: 'intervention-breathing' },
+  { id: 'grounding', title: 'Grounding Techniques', description: 'Reconnect with the present moment.', icon: 'Anchor', imageId: 'intervention-grounding' },
+  { id: 'mindfulness', title: 'Mindfulness Activities', description: 'Cultivate awareness and reduce stress.', icon: 'BrainCircuit', imageId: 'intervention-mindfulness' },
+  { id: 'positive-psychology', title: 'Positive Psychology', description: 'Focus on strengths and positive experiences.', icon: 'Sparkles', imageId: 'intervention-positive-psychology' },
 ];
