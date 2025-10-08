@@ -145,4 +145,12 @@ body {
   .interactive-element:hover {
     @apply brightness-110;
   }
+  
+  .btn-gradient-border {
+    @apply relative p-[2px] rounded-lg overflow-hidden;
+  }
+  .btn-gradient-border::before {
+    content: '';
+    @apply absolute inset-[-2px] bg-gradient-to-r from-primary via-accent to-primary -z-10;
+  }
 }

@@ -94,12 +94,14 @@ export default function RootPage() {
               Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
             </p>
             <div className="mt-10">
-              <Button asChild variant="outline" size="lg" className="group border-white/20 bg-transparent text-white hover:bg-white/10 hover:border-white/50 hover:text-white hover:backdrop-blur-sm font-bold">
-                <Link href="/dashboard">
-                  <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
-                  <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
+              <div className="btn-gradient-border inline-block">
+                <Button asChild size="lg" className="group bg-background text-white hover:bg-background/80 font-bold">
+                  <Link href="/dashboard">
+                    <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
+                    <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </main>
