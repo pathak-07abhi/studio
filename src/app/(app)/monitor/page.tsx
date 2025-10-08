@@ -14,7 +14,7 @@ import { detectEmotion } from "@/ai/flows/detect-emotion";
 import { useToast } from "@/hooks/use-toast";
 
 
-const ANALYSIS_INTERVAL = 30000; // 30 seconds
+const ANALYSIS_INTERVAL = 60000; // 60 seconds
 const RECORDING_DURATION = 2000; // 2 seconds
 
 export default function MonitorPage() {
