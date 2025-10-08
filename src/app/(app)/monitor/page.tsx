@@ -64,7 +64,6 @@ export default function MonitorPage() {
 
   const destroyWaveform = () => {
     if (wavesurferRef.current) {
-        // Check if the record plugin is active and recording
         const recordPlugin = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin | undefined;
         if (recordPlugin && recordPlugin.isRecording()) {
           try {
@@ -74,7 +73,6 @@ export default function MonitorPage() {
           }
         }
         
-        // Only destroy if the instance exists
         try {
           wavesurferRef.current.destroy();
         } catch (e) {
@@ -166,8 +164,12 @@ export default function MonitorPage() {
               payload.audioDataUri = dataUri;
             }
 
-            const result = await detectEmotion(payload);
-            setAnalysis(result);
+            if(Object.keys(payload).length > 0) {
+              const result = await detectEmotion(payload);
+              setAnalysis(result);
+            } else {
+              setAnalysis(null);
+            }
         } catch (error) {
             console.error("Analysis failed:", error);
             if(isMonitoring){
@@ -220,10 +222,7 @@ export default function MonitorPage() {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
       }
-      // Ensure waveform is destroyed on component unmount
-      if (wavesurferRef.current) {
-        destroyWaveform();
-      }
+      destroyWaveform();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -490,3 +489,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
