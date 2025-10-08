@@ -119,6 +119,24 @@
       "description": "Image for holding a comfort object",
       "imageUrl": "https://images.unsplash.com/photo-1589763010992-95914c65345d?q=80&w=1080",
       "imageHint": "cupped hands"
+    },
+    {
+      "id": "feature-earth",
+      "description": "A stunning view of Earth from low orbit, showcasing the thin blue line of the atmosphere.",
+      "imageUrl": "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1080",
+      "imageHint": "earth space"
+    },
+    {
+      "id": "feature-habitat",
+      "description": "A futuristic habitat on a desolate planet, illustrating exploration and colonization.",
+      "imageUrl": "https://images.unsplash.com/photo-1612726335966-4c3c3a4d0c1b?q=80&w=1080",
+      "imageHint": "mars habitat"
+    },
+    {
+      "id": "feature-nebula",
+      "description": "A vibrant and colorful nebula, representing the vastness and beauty of deep space.",
+      "imageUrl": "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1080",
+      "imageHint": "galaxy nebula"
     }
   ]
 }

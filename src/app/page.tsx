@@ -11,7 +11,14 @@ import { ArrowDown, MoveRight } from "lucide-react";
 
 export default function RootPage() {
   const bgImage = PlaceHolderImages.find((img) => img.id === "home-background-iss");
+  const featureImages = [
+    PlaceHolderImages.find((img) => img.id === "feature-earth"),
+    PlaceHolderImages.find((img) => img.id === "feature-habitat"),
+    PlaceHolderImages.find((img) => img.id === "feature-nebula"),
+  ].filter(Boolean);
+
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [showFeatures, setShowFeatures] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
@@ -23,73 +30,114 @@ export default function RootPage() {
 
     window.addEventListener('mousemove', handleMouseMove);
 
+    const handleScroll = () => {
+      if (window.scrollY > window.innerHeight / 2) {
+        setShowFeatures(true);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
-      {bgImage && (
-        <Image
-          src={bgImage.imageUrl}
-          alt={bgImage.description}
-          fill
-          className="object-cover transition-transform duration-500 ease-out"
-          data-ai-hint={bgImage.imageHint}
-          style={{
-            transform: `scale(1.1) translate(${parallax.x}px, ${parallax.y}px)`,
-          }}
-          priority
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-      <div className="absolute inset-0 bg-background/50" />
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <div className="relative h-screen w-full flex-col overflow-hidden flex">
+        {bgImage && (
+          <Image
+            src={bgImage.imageUrl}
+            alt={bgImage.description}
+            fill
+            className="object-cover transition-transform duration-500 ease-out"
+            data-ai-hint={bgImage.imageHint}
+            style={{
+              transform: `scale(1.1) translate(${parallax.x}px, ${parallax.y}px)`,
+            }}
+            priority
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+        <div className="absolute inset-0 bg-background/50" />
 
-      <header className="relative z-10 animate-fade-in-down p-4 sm:p-6">
-        <div className="container mx-auto flex items-center justify-between">
-          <Link href="/">
-            <Logo />
-          </Link>
-          <nav className="hidden items-center gap-6 text-sm md:flex">
-            <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">Dashboard</Link>
-            <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground">Monitor</Link>
-            <Link href="/interventions" className="text-muted-foreground transition-colors hover:text-foreground">Wellness</Link>
-          </nav>
-          <Button asChild variant="outline" className="bg-transparent hover:bg-white/10">
-            <Link href="/login">Login</Link>
-          </Button>
-        </div>
-      </header>
-
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
-        <div className="container mx-auto max-w-5xl animate-fade-in-up">
-          <h1 className="text-4xl font-bold tracking-tighter sm:text-7xl [text-shadow:0_2px_10px_hsl(var(--background)/0.5)]">
-            AI-Powered Support
-            <br />
-            <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">for Deep Space Missions</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl">
-            Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
-          </p>
-          <div className="mt-10">
-            <Button asChild size="lg" className="group border border-transparent hover:border-white/20 hover:bg-white/10 hover:backdrop-blur-sm">
-              <Link href="/dashboard">
-                <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
-                <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </Link>
+        <header className="relative z-10 animate-fade-in-down p-4 sm:p-6">
+          <div className="container mx-auto flex items-center justify-between">
+            <Link href="/">
+              <Logo />
+            </Link>
+            <nav className="hidden items-center gap-6 text-sm md:flex">
+              <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">Dashboard</Link>
+              <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground">Monitor</Link>
+              <Link href="/interventions" className="text-muted-foreground transition-colors hover:text-foreground">Wellness</Link>
+            </nav>
+            <Button asChild variant="outline" className="bg-transparent hover:bg-white/10">
+              <Link href="/login">Login</Link>
             </Button>
           </div>
-        </div>
-      </main>
+        </header>
 
-       <footer className="relative z-10 animate-fade-in-up py-10">
-          <div className="container mx-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
-              <p>Scroll to discover</p>
-              <ArrowDown className="h-5 w-5 animate-bounce" />
+        <main className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
+          <div className="container mx-auto max-w-5xl animate-fade-in-up">
+            <h1 className="text-4xl font-bold tracking-tighter sm:text-7xl [text-shadow:0_2px_10px_hsl(var(--background)/0.5)]">
+              AI-Powered Support
+              <br />
+              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">for Deep Space Missions</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl">
+              Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
+            </p>
+            <div className="mt-10">
+              <Button asChild size="lg" className="group border border-transparent hover:border-white/20 hover:bg-white/10 hover:backdrop-blur-sm">
+                <Link href="/dashboard">
+                  <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
+                  <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Button>
+            </div>
           </div>
-      </footer>
+        </main>
+
+        <footer className="relative z-10 animate-fade-in-up py-10">
+            <div className="container mx-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
+                <p>Scroll to discover</p>
+                <ArrowDown className="h-5 w-5 animate-bounce" />
+            </div>
+        </footer>
+      </div>
+
+      <div className={`bg-background py-20 transition-opacity duration-1000 ${showFeatures ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="container mx-auto">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Explore the Frontier</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Visualizing the journey ahead.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {featureImages.map((image, index) => image && (
+              <div key={image.id} className="group relative h-96 overflow-hidden rounded-lg">
+                <Image
+                  src={image.imageUrl}
+                  alt={image.description}
+                  fill
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  data-ai-hint={image.imageHint}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-0 p-6">
+                  <h3 className="text-xl font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+                    {image.id.split('-')[1].charAt(0).toUpperCase() + image.id.split('-')[1].slice(1)}
+                  </h3>
+                  <p className="text-sm text-white/80">{image.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }
