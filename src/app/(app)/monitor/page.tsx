@@ -1,24 +1,29 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Play, Pause, VideoOff } from "lucide-react";
+import { Loader2, Play, Pause, VideoOff, Video, Mic, MicOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useRealtimeData } from "@/context/realtime-data-provider";
 import SessionLog from "@/components/monitor/session-log";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
 export default function MonitorPage() {
   const { analysis, startSimulation, stopSimulation, isSimulating } = useRealtimeData();
   const videoPlaceholder = PlaceHolderImages.find(img => img.id === "video-feed-placeholder");
 
+  const [isCameraOn, setIsCameraOn] = useState(true);
+  const [isMicOn, setIsMicOn] = useState(true);
+
   const getProgressColor = (label: string) => {
     const lowerCaseLabel = label.toLowerCase();
-    const negativeEmotions = ["loneliness", "homesickness", "depression", "anxiety", "irritability", "mood swings", "emotional distress"];
+    const negativeEmotions = ["loneliness", "homesickness", "depression", "anxiety", "irritability", "mood swings", "emotional distress", "stress"];
     
     if (negativeEmotions.includes(lowerCaseLabel)) {
         return "[&>div]:bg-destructive";
@@ -33,10 +38,39 @@ export default function MonitorPage() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+      <div className="lg:col-span-2 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Data Simulation</CardTitle>
+            <CardTitle>Data Simulation Control</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Alert>
+              <AlertTitle>Simulation Mode Active</AlertTitle>
+              <AlertDescription>
+                This page is running in simulation mode. Real-time emotion detection is disabled, and pre-defined data is being used to populate the dashboard. You can start and stop the simulation below.
+              </AlertDescription>
+            </Alert>
+            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+              <Button size="lg" variant={isSimulating ? "destructive" : "default"} onClick={isSimulating ? stopSimulation : startSimulation}>
+                {isSimulating ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
+                {isSimulating ? "Stop Simulation" : "Start Simulation"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Live Feed</CardTitle>
+            <div className="flex items-center gap-2">
+              <Button variant={isCameraOn ? "secondary" : "outline"} size="icon" onClick={() => setIsCameraOn(!isCameraOn)}>
+                {isCameraOn ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
+                <span className="sr-only">{isCameraOn ? "Turn off camera" : "Turn on camera"}</span>
+              </Button>
+               <Button variant={isMicOn ? "secondary" : "outline"} size="icon" onClick={() => setIsMicOn(!isMicOn)}>
+                {isMicOn ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
+                <span className="sr-only">{isMicOn ? "Turn off microphone" : "Turn on microphone"}</span>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
@@ -45,24 +79,20 @@ export default function MonitorPage() {
                     src={videoPlaceholder.imageUrl} 
                     alt="Video feed placeholder"
                     fill
-                    className="object-cover opacity-30"
+                    className={cn("object-cover transition-opacity", isCameraOn ? "opacity-30" : "opacity-10")}
                     data-ai-hint={videoPlaceholder.imageHint}
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                 {isSimulating && <div className="absolute top-4 left-4"><Badge variant="destructive">SIMULATING</Badge></div>}
+                
                 <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center text-white p-4 rounded-lg bg-black/50">
                         <VideoOff className="mx-auto h-12 w-12" />
-                        <p className="mt-2">Live feed disabled. Using simulated data.</p>
+                        <p className="mt-2 font-bold">Live Feed Disabled</p>
+                        <p className="text-sm">Using simulated data for analysis</p>
                     </div>
                 </div>
-            </div>
-            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-              <Button size="lg" variant={isSimulating ? "destructive" : "default"} onClick={isSimulating ? stopSimulation : startSimulation}>
-                {isSimulating ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
-                {isSimulating ? "Stop Simulation" : "Start Simulation"}
-              </Button>
             </div>
           </CardContent>
         </Card>

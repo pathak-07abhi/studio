@@ -5,9 +5,8 @@ import { createContext, useContext, useState, ReactNode, useMemo, useCallback, u
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
 import { simulationData } from '@/lib/simulation-data';
-import { getInterventionRecommendations } from '@/ai/flows/adaptive-intervention-recommendations';
 
-type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
+type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress" | "Stress";
 
 type EmotionScore = {
   label: string;
@@ -47,7 +46,6 @@ type SessionLogEntry = {
 
 interface RealtimeDataContextType {
   analysis: DetectEmotionOutput | null;
-  setAnalysis: (data: DetectEmotionOutput | null) => void;
   latestMetrics: Metrics;
   history: HistoryPoint[];
   activityFeed: Activity[];
@@ -69,29 +67,27 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
-  const [recommendations, setRecommendations] = useState<string[]>([]);
   
   const [isSimulating, setIsSimulating] = useState(false);
   const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const simulationIndexRef = useRef(0);
 
-  const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
+  const processAnalysisData = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
 
     if (data && data.emotions && data.emotions.length > 0) {
       const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score || 0;
       
-      const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
+      const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress", "Stress"];
       
       const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
-      const focusScore = 100 - stressScore; // Simple inverse correlation for focus
+      const focusScore = 100 - stressScore;
       
-      const moodScore = (100 - (data.emotions
-        .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
-        .reduce((acc, e) => acc + e.score, 0) / (data.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel)).length || 1)
-      )) || 50;
+      const negativeScores = data.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel));
+      const avgNegativeScore = negativeScores.reduce((acc, e) => acc + e.score, 0) / (negativeScores.length || 1);
+      const moodScore = (100 - avgNegativeScore) || 50;
       
-      if (stressScore > 75) {
+      if (stressScore > 75 && Math.random() > 0.5) { // Add some randomness to avoid spamming
         setActivityFeed(prev => {
             const lastActivity = prev[0];
             if(lastActivity?.type === 'alert' && lastActivity.title.includes('High Stress Detected')){
@@ -101,7 +97,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
                 id: Date.now().toString(),
                 type: 'alert',
                 title: 'High Stress Detected',
-                description: `Levels are at ${stressScore.toFixed(0)}%.`,
+                description: `Levels are at ${stressScore.toFixed(0)}%. Consider an intervention.`,
                 timestamp: Date.now(),
                 icon: 'ShieldAlert',
             }, ...prev].slice(0, 10);
@@ -137,13 +133,13 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     
     const runStep = () => {
       const data = simulationData[simulationIndexRef.current];
-      setAnalysis(data);
+      processAnalysisData(data);
       simulationIndexRef.current = (simulationIndexRef.current + 1) % simulationData.length;
     };
     
     runStep(); // Initial step
     simulationIntervalRef.current = setInterval(runStep, SIMULATION_INTERVAL);
-  }, [isSimulating, setAnalysis]);
+  }, [isSimulating, processAnalysisData]);
 
   const stopSimulation = useCallback(() => {
     setIsSimulating(false);
@@ -151,8 +147,8 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       clearInterval(simulationIntervalRef.current);
       simulationIntervalRef.current = null;
     }
-    setAnalysis(null);
-  }, []);
+    processAnalysisData(null);
+  }, [processAnalysisData]);
 
 
   const latestMetrics = useMemo((): Metrics => {
@@ -163,15 +159,14 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     const primaryEmotion = [...analysis.emotions].sort((a, b) => b.score - a.score)[0];
     const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
 
-    const stress = getScore("Anxiety") || getScore("Emotional Distress") || null;
+    const stress = getScore("Anxiety") || getScore("Emotional Distress") || getScore("Stress") || null;
     const focus = stress ? 100 - stress : null;
     
-    const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
-      
-    const moodScore = (100 - (analysis.emotions
-      .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
-      .reduce((acc, e) => acc + e.score, 0) / (analysis.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel)).length || 1))
-     ) || 50;
+    const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress", "Stress"];
+    
+    const negativeScores = analysis.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel));
+    const avgNegativeScore = negativeScores.reduce((acc, e) => acc + e.score, 0) / (negativeScores.length || 1);
+    const moodScore = (100 - avgNegativeScore) || 50;
 
     const wellBeing = (100 - (stress ?? 0) + moodScore) / 2;
 
@@ -200,7 +195,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
         allInterventions.find(i => i.id === 'positive-psychology'),
       ].filter(Boolean) as Intervention[];
     }
-    if (emotionLabel.toLowerCase().includes('sad') || emotionLabel.toLowerCase().includes('depression')) {
+    if (emotionLabel.toLowerCase().includes('sad') || emotionLabel.toLowerCase().includes('depression') || emotionLabel.toLowerCase().includes('loneliness')) {
         return [
             allInterventions.find(i => i.id === 'positive-psychology'),
             allInterventions.find(i => i.id === 'mindfulness-activities'),
@@ -215,7 +210,6 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
 
   const value = {
     analysis,
-    setAnalysis,
     latestMetrics,
     history,
     activityFeed,

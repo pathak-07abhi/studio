@@ -24,7 +24,7 @@ export default function DashboardPage() {
             <Link href="/monitor" className="font-bold underline">
               Live Monitoring
             </Link>{" "}
-            page and enable your camera and microphone.
+            page and start the simulation.
           </AlertDescription>
         </Alert>
       )}

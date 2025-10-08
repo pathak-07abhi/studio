@@ -4,6 +4,8 @@ import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 export const simulationData: DetectEmotionOutput[] = [
   {
     emotions: [
+      { label: "Calm", score: 85 },
+      { label: "Focus", score: 70 },
       { label: "Anxiety", score: 10 },
       { label: "Irritability", score: 5 },
     ],
@@ -11,6 +13,8 @@ export const simulationData: DetectEmotionOutput[] = [
   },
   {
     emotions: [
+      { label: "Calm", score: 70 },
+      { label: "Focus", score: 65 },
       { label: "Anxiety", score: 15 },
       { label: "Irritability", score: 8 },
       { label: "Stress", score: 20 },
@@ -22,6 +26,7 @@ export const simulationData: DetectEmotionOutput[] = [
       { label: "Anxiety", score: 45 },
       { label: "Stress", score: 55 },
       { label: "Irritability", score: 30 },
+      { label: "Focus", score: 40 },
     ],
     overallConfidence: 88,
   },
@@ -30,6 +35,7 @@ export const simulationData: DetectEmotionOutput[] = [
       { label: "Anxiety", score: 78 },
       { label: "Emotional Distress", score: 60 },
       { label: "Stress", score: 80 },
+      { label: "Irritability", score: 50 },
     ],
     overallConfidence: 91,
   },
@@ -38,6 +44,7 @@ export const simulationData: DetectEmotionOutput[] = [
       { label: "Anxiety", score: 65 },
       { label: "Emotional Distress", score: 50 },
       { label: "Sadness", score: 40 },
+      { label: "Focus", score: 20 },
     ],
     overallConfidence: 89,
   },
@@ -45,6 +52,7 @@ export const simulationData: DetectEmotionOutput[] = [
     emotions: [
       { label: "Anxiety", score: 20 },
       { label: "Calm", score: 70 },
+      { label: "Focus", score: 80 },
     ],
     overallConfidence: 94,
   },
@@ -61,6 +69,7 @@ export const simulationData: DetectEmotionOutput[] = [
       { label: "Homesickness", score: 80 },
       { label: "Loneliness", score: 70 },
       { label: "Sadness", score: 50 },
+      { label: "Anxiety", score: 30 },
     ],
     overallConfidence: 88,
   },
@@ -68,6 +77,7 @@ export const simulationData: DetectEmotionOutput[] = [
     emotions: [
       { label: "Calm", score: 90 },
       { label: "Focus", score: 85 },
+      { label: "Content", score: 80 },
     ],
     overallConfidence: 96,
   },
