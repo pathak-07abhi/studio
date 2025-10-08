@@ -22,7 +22,6 @@ export default function MonitorPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const recordedChunksRef = useRef<Blob[]>([]);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const waveformContainerRef = useRef<HTMLDivElement>(null);
@@ -34,7 +33,7 @@ export default function MonitorPage() {
   const { toast } = useToast();
 
   const setupWaveform = async () => {
-    if (waveformContainerRef.current) {
+    if (waveformContainerRef.current && mediaStreamRef.current) {
         if(wavesurferRef.current){
             wavesurferRef.current.destroy();
         }
@@ -56,7 +55,7 @@ export default function MonitorPage() {
             audioBitsPerSecond: 128000,
         }));
         
-        recordPluginRef.current.startRecording();
+        recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
     }
   };
 
@@ -152,9 +151,10 @@ export default function MonitorPage() {
   };
 
   useEffect(() => {
+    let isMounted = true;
     const initialize = async () => {
       const stream = await getCameraStream();
-      if (stream) {
+      if (isMounted && stream) {
         if (isAudioOn) {
             setupWaveform();
         } else {
@@ -165,6 +165,7 @@ export default function MonitorPage() {
     };
     initialize();
     return () => {
+      isMounted = false;
       if (mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
       }
@@ -197,7 +198,7 @@ export default function MonitorPage() {
         setLastRecordingUrl(null);
         setAnalysis(null);
         if(recordPluginRef.current && !recordPluginRef.current.isRecording()){
-             recordPluginRef.current.startRecording();
+             recordPluginRef.current.startRecording({stream: mediaStreamRef.current});
         }
         performAnalysis(); // initial analysis
         analysisIntervalRef.current = setInterval(performAnalysis, 5000); // every 5 seconds
@@ -248,7 +249,7 @@ export default function MonitorPage() {
           </CardHeader>
           <CardContent>
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline />
+              <video ref={videoRef} className="h-full w-full object-cover" autoPlay playsInline muted />
               {!isVideoOn && hasCameraPermission && (
                  <div className="absolute inset-0 flex items-center justify-center bg-black/80">
                    <div className="rounded-full bg-background/20 p-4">
