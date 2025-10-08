@@ -99,7 +99,7 @@
     {
       "id": "intervention-grounding-54321",
       "description": "Image for 5-4-3-2-1 grounding technique",
-      "imageUrl": "https://images.unsplash.com/photo-1476842634003-7d40e0472979?q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1080",
       "imageHint": "forest waterfall"
     },
     {
@@ -117,8 +117,8 @@
     {
       "id": "intervention-grounding-object",
       "description": "Image for holding a comfort object",
-      "imageUrl": "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?q=80&w=1080",
-      "imageHint": "smooth stone"
+      "imageUrl": "https://images.unsplash.com/photo-1525994886773-19313b5f362b?q=80&w=1080",
+      "imageHint": "holding stone"
     }
   ]
 }
