@@ -33,7 +33,7 @@
     {
       "id": "intervention-breathing-478",
       "description": "Image for 4-7-8 breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1444703686981-a3abbc4d42e2?q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1475274047050-1d0c0975c63e?q=80&w=1080",
       "imageHint": "night sky"
     },
     {
@@ -75,8 +75,8 @@
     {
       "id": "intervention-positive-psychology-gratitude",
       "description": "Image for gratitude journal exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1518602164578-cd0074062767?q=80&w=1080",
-      "imageHint": "sunrise writing"
+      "imageUrl": "https://images.unsplash.com/photo-1490782300182-647b85ba4334?q=80&w=1080",
+      "imageHint": "writing sunrise"
     },
     {
       "id": "intervention-positive-psychology-three-things",
@@ -93,8 +93,8 @@
     {
       "id": "intervention-positive-psychology-savoring",
       "description": "Image for savoring the moment",
-      "imageUrl": "https://images.unsplash.com/photo-1588243740939-933d26b9e285?q=80&w=1080",
-      "imageHint": "coffee sunrise"
+      "imageUrl": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1080",
+      "imageHint": "coffee moment"
     },
     {
       "id": "intervention-grounding-54321",
@@ -117,8 +117,8 @@
     {
       "id": "intervention-grounding-object",
       "description": "Image for holding a comfort object",
-      "imageUrl": "https://images.unsplash.com/photo-1525994886773-19313b5f362b?q=80&w=1080",
-      "imageHint": "holding stone"
+      "imageUrl": "https://images.unsplash.com/photo-1589763010992-95914c65345d?q=80&w=1080",
+      "imageHint": "cupped hands"
     }
   ]
 }
