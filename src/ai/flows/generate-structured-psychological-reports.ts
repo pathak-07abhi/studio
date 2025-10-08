@@ -46,29 +46,25 @@ const prompt = ai.definePrompt({
   name: 'generateStructuredPsychologicalReportPrompt',
   input: {schema: GenerateStructuredPsychologicalReportInputSchema},
   output: {schema: GenerateStructuredPsychologicalReportOutputSchema},
-  prompt: `You are an AI assistant that generates structured psychological assessment reports for astronauts.
+  prompt: `You are an AI generating structured psychological reports for astronauts.
 
-  Analyze the following data:
-  - Emotional State Trends: {{{emotionalStateTrends}}}
-  - Stress Levels: {{{stressLevels}}}
-  - Well-being Metrics: {{{wellBeingMetrics}}}
-  - Additional Context: {{{additionalContext}}}
+Analyze the following data concisely:
+- Emotional State Trends: {{{emotionalStateTrends}}}
+- Stress Levels: {{{stressLevels}}}
+- Well-being Metrics: {{{wellBeingMetrics}}}
+- Additional Context: {{{additionalContext}}}
 
-  Generate a comprehensive and structured psychological assessment report. The report must be professional, easy-to-understand, and provide actionable insights.
+Generate a professional, structured report with actionable insights.
 
-  The report MUST include the following sections with clear, bold, uppercase headings. Do not use markdown like '#' or '**'.
+The report MUST use the following uppercase headings. Do not use markdown like '#' or '**'.
+- EXECUTIVE SUMMARY
+- EMOTIONAL STATE ANALYSIS
+- STRESS LEVEL ASSESSMENT
+- WELL-BEING METRICS REVIEW
+- RECOMMENDATIONS
 
-  Under each heading, present the information in a point-wise format (e.g., using bullet points or a numbered list) for clarity.
-
-  All content, including headings and bullet points, must be strictly left-aligned with no indentation.
-
-  1.  EXECUTIVE SUMMARY
-  2.  EMOTIONAL STATE ANALYSIS
-  3.  STRESS LEVEL ASSESSMENT
-  4.  WELL-BEING METRICS REVIEW
-  5.  RECOMMENDATIONS
-
-  Organize the information logically under these headings.
+Under each heading, use concise bullet points.
+All text, including headings and bullets, MUST be left-aligned with no indentation.
 `,
 });
 
