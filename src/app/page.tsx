@@ -40,7 +40,6 @@ export default function RootPage() {
           style={{
             transform: `scale(1.1) translate(${parallaxX}px, ${parallaxY}px)`,
           }}
-          priority
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />

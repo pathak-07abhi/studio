@@ -1,6 +1,7 @@
 "use client";
 
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,33 +13,46 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Bell, LifeBuoy, LogOut, Settings, User } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import Link from "next/link";
+import { Logo } from "@/components/icons/logo";
+import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/monitor", label: "Live Monitoring" },
   { href: "/interventions", label: "Wellness Hub" },
   { href: "/reports", label: "Reports & Analytics" },
-  { href: "/profile", label: "Profile Settings" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
   const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
-  const pageTitle = navItems.find((item) => pathname.startsWith(item.href))?.label || "Bitbybit";
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-      <div>
-        <SidebarTrigger />
-      </div>
-
-      <h1 className="flex-1 text-xl font-semibold">{pageTitle}</h1>
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
+      <Link href="/dashboard" className="mr-6">
+        <Logo />
+      </Link>
       
-      <div className="flex items-center gap-4">
+      <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "transition-colors hover:text-foreground",
+              pathname.startsWith(item.href)
+                ? "text-foreground"
+                : "text-muted-foreground"
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      
+      <div className="flex flex-1 items-center justify-end gap-4">
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>
@@ -54,7 +68,7 @@ export default function Header() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel>{astronaut.name}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <Link href="/profile" passHref>
                 <DropdownMenuItem>
