@@ -83,7 +83,6 @@ export default function MonitorPage() {
     const stream = mediaStreamRef.current;
     if (!stream.active) return;
     
-    // This logic is now inside the callback passed to setInterval
     if (!isMonitoring || (!isVideoOn && !isAudioOn)) {
       if (analysis) setAnalysis(null);
       return;
@@ -91,7 +90,6 @@ export default function MonitorPage() {
     
     setIsAnalyzing(true);
     
-    // Capture both audio and video if available
     const tracksToRecord: MediaStreamTrack[] = [];
     if (isAudioOn) tracksToRecord.push(...stream.getAudioTracks());
     if (isVideoOn) tracksToRecord.push(...stream.getVideoTracks());
@@ -110,19 +108,19 @@ export default function MonitorPage() {
     tempRecorder.onstop = async () => {
         const blob = new Blob(chunks, { type: tempRecorder.mimeType });
         try {
-            const dataUri = await blobToDataUrl(blob);
             let payload: { videoDataUri?: string; audioDataUri?: string } = {};
 
-            if(isVideoOn && isAudioOn) {
-              const videoBlob = new Blob([blob], {type: 'video/webm'});
-              const audioBlob = new Blob([blob], {type: 'audio/webm'});
+            if (isVideoOn && isAudioOn) {
+              const videoBlob = new Blob([blob], { type: "video/webm" });
               payload.videoDataUri = await blobToDataUrl(videoBlob);
+              const audioBlob = new Blob([blob], { type: "audio/webm" });
               payload.audioDataUri = await blobToDataUrl(audioBlob);
             } else if (isVideoOn) {
-              payload.videoDataUri = dataUri;
+              payload.videoDataUri = await blobToDataUrl(blob);
             } else if (isAudioOn) {
-              payload.audioDataUri = dataUri;
+              payload.audioDataUri = await blobToDataUrl(blob);
             }
+
 
             if(Object.keys(payload).length > 0) {
               const result = await detectEmotion(payload);
@@ -170,7 +168,6 @@ export default function MonitorPage() {
     };
     initialize();
     
-    // Centralized interval management
     analysisIntervalRef.current = setInterval(() => {
         performAnalysis();
     }, 30000);
