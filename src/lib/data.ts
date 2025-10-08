@@ -63,6 +63,7 @@ export const interventionCategories = [
       { id: 'gratitude-journal', title: 'Gratitude Journal', description: 'Note things you are grateful for.', icon: 'Sun', imageId: 'intervention-positive-psychology-gratitude' },
       { id: 'three-good-things', title: 'Three Good Things', description: 'Recall three positive events of your day.', icon: 'Sparkles', imageId: 'intervention-positive-psychology-three-things' },
       { id: 'best-possible-self', title: 'Best Possible Self', description: 'Visualize your future successes.', icon: 'Sparkles', imageId: 'intervention-positive-psychology-best-self' },
+      { id: 'savoring-the-moment', title: 'Savoring the Moment', description: 'Focus on and enjoy a positive experience.', icon: 'Sun', imageId: 'intervention-positive-psychology-savoring' },
     ]
   },
    {
@@ -72,6 +73,8 @@ export const interventionCategories = [
     sessions: [
       { id: '5-4-3-2-1-technique', title: '5-4-3-2-1 Senses', description: 'Use your five senses to ground yourself.', icon: 'Anchor', imageId: 'intervention-grounding-54321' },
       { id: 'chair-grounding', title: 'Chair Grounding', description: 'Feel the connection of your body to your chair.', icon: 'Anchor', imageId: 'intervention-grounding-chair' },
+      { id: 'muscle-relaxation', title: 'Progressive Muscle Relaxation', description: 'Tense and release muscle groups to relax.', icon: 'Activity', imageId: 'intervention-grounding-muscle' },
+      { id: 'comfort-object', title: 'Holding a Comfort Object', description: 'Focus on the texture and feel of an object.', icon: 'Star', imageId: 'intervention-grounding-object' },
     ]
   }
 ];

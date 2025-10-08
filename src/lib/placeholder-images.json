@@ -101,6 +101,24 @@
       "description": "Image for chair grounding technique",
       "imageUrl": "https://images.unsplash.com/photo-1506439773649-6e0b8cfc22a9?w=600",
       "imageHint": "stable chair"
+    },
+    {
+      "id": "intervention-positive-psychology-savoring",
+      "description": "Image for savoring the moment",
+      "imageUrl": "https://images.unsplash.com/photo-1500332242582-cf578c78b438?w=600",
+      "imageHint": "enjoying coffee"
+    },
+    {
+      "id": "intervention-grounding-muscle",
+      "description": "Image for progressive muscle relaxation",
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600",
+      "imageHint": "yoga stretch"
+    },
+    {
+      "id": "intervention-grounding-object",
+      "description": "Image for holding a comfort object",
+      "imageUrl": "https://images.unsplash.com/photo-1587132137056-bfbf0166836e?w=600",
+      "imageHint": "smooth stone"
     }
   ]
 }

@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
 import { interventionCategories } from "@/lib/data";
 import Link from "next/link";
-import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight, Leaf, Waves, Sun } from "lucide-react";
+import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight, Leaf, Waves, Sun, Star } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -16,6 +16,8 @@ const iconMap: { [key: string]: React.FC<LucideProps> } = {
   Leaf,
   Waves,
   Sun,
+  Star,
+  Activity,
 };
 
 const DynamicIcon = ({ name, ...props }: { name: string } & LucideProps) => {
