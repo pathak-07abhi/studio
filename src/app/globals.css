@@ -120,4 +120,28 @@ body {
   .glass {
     @apply backdrop-blur-sm;
   }
+
+  /* Add transitions to all buttons */
+  .btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-destructive, .btn-outline {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .btn:hover, .btn-primary:hover, .btn-secondary:hover, .btn-ghost:hover, .btn-destructive:hover, .btn-outline:hover {
+    @apply transform scale-[1.02];
+  }
+
+  /* Add transitions to cards */
+  .card-interactive {
+    @apply transition-all duration-300 ease-out;
+  }
+  .card-interactive:hover {
+    @apply transform -translate-y-1 shadow-lg;
+  }
+
+  /* General interactive element hover */
+  .interactive-element {
+    @apply transition-all duration-200 ease-in-out;
+  }
+  .interactive-element:hover {
+    @apply brightness-110;
+  }
 }
