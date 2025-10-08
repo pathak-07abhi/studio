@@ -54,15 +54,17 @@ export default function MonitorPage() {
             interact: false,
         });
 
-        // Use the stream for the waveform
-        const audioContext = new AudioContext();
-        const source = audioContext.createMediaStreamSource(stream);
-        wavesurferRef.current.load(source as unknown as string | HTMLMediaElement, undefined);
+        const record = wavesurferRef.current.registerPlugin(RecordPlugin.create({ scrollingWaveform: true }));
+        record.startRecording({ stream });
     }
   };
 
   const destroyWaveform = () => {
     if (wavesurferRef.current) {
+        const record = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin;
+        if (record) {
+          record.stopRecording();
+        }
         wavesurferRef.current.destroy();
         wavesurferRef.current = null;
     }
@@ -427,3 +429,5 @@ export default function MonitorPage() {
       </div>
     </div>
   );
+}
+    
