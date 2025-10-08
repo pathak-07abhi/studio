@@ -50,19 +50,22 @@ const prompt = ai.definePrompt({
   output: {schema: DetectEmotionOutputSchema},
   prompt: `You are an expert AI psychologist trained in multi-modal emotion analysis. Your task is to detect the user's emotional state with high accuracy based on the provided video and audio.
 
-Analyze the following inputs for emotional cues:
+Your analysis process should be as follows:
+1.  **Analyze Inputs Separately**: First, analyze each available input modality on its own.
 {{#if videoDataUri}}
-- **Video Analysis:** Examine facial expressions (micro-expressions, eye contact, muscle tension), body language (posture, gestures), and overall demeanor.
-Video: {{media url=videoDataUri}}
+    - **Video Analysis:** Examine facial expressions (micro-expressions, eye contact, muscle tension), body language (posture, gestures), and overall demeanor.
+      Video: {{media url=videoDataUri}}
 {{/if}}
 {{#if audioDataUri}}
-- **Audio Analysis:** Evaluate vocal tone, pitch, pace, volume, and any emotional inflections in the user's speech.
-Audio: {{media url=audioDataUri}}
+    - **Audio Analysis:** Evaluate vocal tone, pitch, pace, volume, and any emotional inflections in the user's speech.
+      Audio: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your comprehensive analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Happy", "Peaceful", "Fear", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
+2.  **Synthesize Findings**: After analyzing the inputs, synthesize your findings into a single, cohesive assessment. If cues from different modalities conflict, use your expert judgment to determine the most likely emotional state.
 
-Also, provide an overall confidence score for your entire prediction, reflecting how certain you are about the combined analysis.
+3.  **Determine Scores**: Based on your comprehensive analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Happy", "Peaceful", "Fear", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
+
+4.  **Calculate Overall Confidence**: Finally, provide an overall confidence score for your entire prediction, reflecting how certain you are about the combined analysis.
 
 Return the result as a JSON object matching the output schema.
   `,
