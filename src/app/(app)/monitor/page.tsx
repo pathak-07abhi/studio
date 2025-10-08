@@ -305,7 +305,7 @@ export default function MonitorPage() {
   
   const getProgressColor = (label: string) => {
     const lowerCaseLabel = label.toLowerCase();
-    const negativeEmotions = ["loneliness", "homesickness", "depression", "anxiety", "irritability", "mood swings", "emotional distress", "stress", "fatigue", "sad", "anger", "fear"];
+    const negativeEmotions = ["loneliness", "homesickness", "depression", "anxiety", "irritability", "mood swings", "emotional distress"];
     
     if (negativeEmotions.includes(lowerCaseLabel)) {
         return "[&>div]:bg-destructive";
@@ -395,6 +395,9 @@ export default function MonitorPage() {
             </div>
         </CardContent>
         </Card>
+        <div className="mt-6">
+          <SessionLog />
+        </div>
       </div>
 
       <div className="space-y-6 lg:col-span-1">
@@ -440,7 +443,6 @@ export default function MonitorPage() {
             </div>
           </CardContent>
         </Card>
-        <SessionLog />
       </div>
     </div>
   );

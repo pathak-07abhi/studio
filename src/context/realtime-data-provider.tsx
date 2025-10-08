@@ -5,7 +5,7 @@ import { createContext, useContext, useState, ReactNode, useMemo, useCallback } 
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
 
-type EmotionLabel = "Happy" | "Peaceful" | "Fear" | "Surprise" | "Sad" | "Anger" | "Stress" | "Fatigue" | "Focus" | "Calm" | "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
+type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
 
 type EmotionScore = {
   label: string;
@@ -77,8 +77,8 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
       const focusScore = getScore("Focus") || 0;
       
-      const positiveEmotions: EmotionLabel[] = ["Happy", "Peaceful", "Focus", "Calm"];
-      const negativeEmotions: EmotionLabel[] = ["Fear", "Sad", "Anger", "Stress", "Fatigue", "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
+      const positiveEmotions: EmotionLabel[] = []; // No positive emotions in the new list
+      const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
       
       const moodScore = (data.emotions
         .filter(e => positiveEmotions.includes(e.label as EmotionLabel))
@@ -133,19 +133,15 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     const primaryEmotion = [...analysis.emotions].sort((a, b) => b.score - a.score)[0];
     const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
 
-    const stress = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress") || null;
+    const stress = getScore("Anxiety") || getScore("Emotional Distress") || null;
     const focus = getScore("Focus") ?? null;
     
-    const positiveEmotions: EmotionLabel[] = ["Happy", "Peaceful", "Focus", "Calm"];
-    const negativeEmotions: EmotionLabel[] = ["Fear", "Sad", "Anger", "Stress", "Fatigue", "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
+    const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
       
-    const moodScore = (analysis.emotions
-      .filter(e => positiveEmotions.includes(e.label as EmotionLabel))
-      .reduce((acc, e) => acc + e.score, 0)
-      - analysis.emotions
+    const moodScore = (100 - (analysis.emotions
       .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
-      .reduce((acc, e) => acc + e.score, 0)
-      + 100) / 2;
+      .reduce((acc, e) => acc + e.score, 0) / negativeEmotions.length)
+     ) || 50;
 
     const wellBeing = (100 - (stress ?? 0) + (focus ?? 0) + moodScore) / 3;
 

@@ -51,7 +51,7 @@ export default function SessionLog() {
                 <CardDescription>A log of detected emotional events during this session.</CardDescription>
             </CardHeader>
             <CardContent>
-                <ScrollArea className="h-48">
+                <ScrollArea className="h-96">
                     <div className="space-y-4">
                         {sessionLog.length > 0 ? (
                             sessionLog.map((log) => (
