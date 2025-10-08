@@ -69,11 +69,9 @@ export default function InterventionsPage() {
                         <CardDescription className="pt-2">{session.description}</CardDescription>
                     </CardHeader>
                     <CardFooter>
-                      <Button asChild variant="outline" className="w-full">
-                          <Link href="#">
-                            Start Session
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                          </Link>
+                      <Button variant="outline" className="w-full" disabled>
+                          Start Session
+                          <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                     </CardFooter>
                   </Card>
