@@ -15,6 +15,7 @@ import RecordPlugin from 'wavesurfer.js/dist/plugins/record.esm.js'
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
   const [lastRecordingUrl, setLastRecordingUrl] = useState<string | null>(null);
@@ -23,6 +24,7 @@ export default function MonitorPage() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const waveformContainerRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
@@ -183,10 +185,33 @@ export default function MonitorPage() {
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
       }
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+      }
       destroyWaveform();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  
+  useEffect(() => {
+    if (isRecording) {
+      timerIntervalRef.current = setInterval(() => {
+        setRecordingTime(prevTime => prevTime + 1);
+      }, 1000);
+    } else {
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
+      }
+      setRecordingTime(0);
+    }
+
+    return () => {
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+      }
+    };
+  }, [isRecording]);
 
   const toggleRecording = () => {
     if(isRecording){
@@ -243,6 +268,12 @@ export default function MonitorPage() {
     return "";
   }
 
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+  };
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
@@ -272,7 +303,12 @@ export default function MonitorPage() {
                 </div>
               )}
               <div className="absolute bottom-4 left-4 flex gap-2">
-                {isRecording && <Badge variant="destructive">RECORDING</Badge>}
+                {isRecording && (
+                  <>
+                    <Badge variant="destructive">RECORDING</Badge>
+                    <Badge variant="secondary" className="font-mono">{formatTime(recordingTime)}</Badge>
+                  </>
+                )}
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between">
