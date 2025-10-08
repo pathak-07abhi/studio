@@ -10,8 +10,6 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
-import WaveSurfer from 'wavesurfer.js';
-import RecordPlugin from 'wavesurfer.js/dist/plugins/record.esm.js'
 import { useRealtimeData } from "@/context/realtime-data-provider";
 
 export default function MonitorPage() {
@@ -29,8 +27,6 @@ export default function MonitorPage() {
   const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const waveformContainerRef = useRef<HTMLDivElement>(null);
-  const wavesurferRef = useRef<WaveSurfer | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -38,49 +34,6 @@ export default function MonitorPage() {
 
   const { toast } = useToast();
   const { setAnalysis, analysis } = useRealtimeData();
-
-  const setupWaveform = (stream: MediaStream) => {
-    if (waveformContainerRef.current) {
-        if(wavesurferRef.current){
-            wavesurferRef.current.destroy();
-        }
-        
-        wavesurferRef.current = WaveSurfer.create({
-            container: waveformContainerRef.current,
-            waveColor: 'hsl(var(--primary))',
-            progressColor: 'hsl(var(--primary))',
-            barWidth: 2,
-            barGap: 1,
-            barRadius: 2,
-            height: 80,
-            cursorWidth: 0,
-            interact: false,
-        });
-
-        const record = wavesurferRef.current.registerPlugin(RecordPlugin.create({ scrollingWaveform: true }));
-        record.startRecording({ stream });
-    }
-  };
-
-  const destroyWaveform = () => {
-    if (wavesurferRef.current) {
-        const recordPlugin = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin | undefined;
-        if (recordPlugin && recordPlugin.isRecording()) {
-          try {
-            recordPlugin.stopRecording();
-          } catch (e) {
-            console.warn("Could not stop recording, it might be already stopped.", e);
-          }
-        }
-        
-        try {
-          wavesurferRef.current.destroy();
-        } catch (e) {
-            console.warn("Could not destroy wavesurfer, it might be already destroyed.", e);
-        }
-        wavesurferRef.current = null;
-    }
-  };
 
   const getCameraStream = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -198,9 +151,7 @@ export default function MonitorPage() {
       const stream = await getCameraStream();
       if (isMounted && stream) {
         setIsMonitoring(true);
-        if (isAudioOn) {
-            setupWaveform(new MediaStream(stream.getAudioTracks()));
-        }
+
         if (!isVideoOn) {
              stream.getVideoTracks().forEach(track => track.enabled = false);
         }
@@ -222,7 +173,6 @@ export default function MonitorPage() {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
       }
-      destroyWaveform();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -337,13 +287,6 @@ export default function MonitorPage() {
         if (audioTracks.length > 0) {
             audioTracks[0].enabled = newAudioState;
             setIsAudioOn(newAudioState);
-            if(newAudioState){
-                setupWaveform(new MediaStream(audioTracks));
-            } else {
-                if (wavesurferRef.current) {
-                    destroyWaveform();
-                }
-            }
         }
     }
   }
@@ -445,13 +388,6 @@ export default function MonitorPage() {
             {isAnalyzing && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
           </CardHeader>
           <CardContent className="space-y-6">
-            <div>
-              <h3 className="mb-2 text-sm font-medium text-muted-foreground">
-                Audio Waveform
-              </h3>
-               <div ref={waveformContainerRef} className="h-20 w-full rounded-md bg-muted" />
-            </div>
-
             <div className="space-y-4">
               <h3 className="text-sm font-medium text-muted-foreground">
                 Emotion Detection
@@ -468,7 +404,7 @@ export default function MonitorPage() {
                         </div>
                     ))
                 ) : (
-                    <div className="text-center text-sm text-muted-foreground">
+                    <div className="text-center text-sm text-muted-foreground pt-8">
                         {isMonitoring && (isAudioOn || isVideoOn) ? "Waiting for first analysis..." : "Enable video or audio to see analysis."}
                     </div>
                 )}
@@ -492,3 +428,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
