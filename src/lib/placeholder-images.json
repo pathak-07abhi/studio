@@ -13,6 +13,12 @@
       "imageHint": "earth space"
     },
     {
+      "id": "features-background",
+      "description": "A vibrant galaxy to be used as a background for the features section.",
+      "imageUrl": "https://images.unsplash.com/photo-1506443432602-ac2fcd6f54e0?q=80&w=1920",
+      "imageHint": "galaxy stars"
+    },
+    {
       "id": "user-avatar",
       "description": "User avatar for profile",
       "imageUrl": "https://images.unsplash.com/photo-1581094271925-a1c229a14436?q=80&w=1080",
@@ -129,8 +135,8 @@
     {
       "id": "feature-habitat",
       "description": "A futuristic habitat on a desolate planet, illustrating exploration and colonization.",
-      "imageUrl": "https://images.unsplash.com/photo-1447433589675-4aaa569f3e05?q=80&w=1080",
-      "imageHint": "space colony"
+      "imageUrl": "https://images.unsplash.com/photo-1628139523259-a2e48dec7345?q=80&w=1080",
+      "imageHint": "mars habitat"
     },
     {
       "id": "feature-nebula",

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 export default function RootPage() {
   const bgImage = PlaceHolderImages.find((img) => img.id === "home-background-iss");
+  const featuresBgImage = PlaceHolderImages.find((img) => img.id === "features-background");
   const featureImages = [
     PlaceHolderImages.find((img) => img.id === "feature-earth"),
     PlaceHolderImages.find((img) => img.id === "feature-habitat"),
@@ -95,7 +96,7 @@ export default function RootPage() {
             </p>
             <div className="mt-10">
               <div className="btn-gradient-border inline-block">
-                <Button asChild size="lg" className="group bg-background text-white hover:bg-background/80 font-bold">
+                <Button asChild size="lg" className="group font-bold bg-background text-white hover:bg-background/80">
                   <Link href="/dashboard">
                     <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
                     <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -117,32 +118,50 @@ export default function RootPage() {
         </footer>
       </div>
 
-      <div className={`bg-background py-20 transition-opacity duration-1000 ${showFeatures ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="container mx-auto">
-          <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Explore the Frontier</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Visualizing the journey ahead.</p>
-          </div>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {featureImages.map((image, index) => image && (
-              <div key={image.id} className="group relative h-96 overflow-hidden rounded-lg">
-                <Image
-                  src={image.imageUrl}
-                  alt={image.description}
-                  fill
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  data-ai-hint={image.imageHint}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-0 p-6">
-                  <h3 className="text-xl font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
-                    {image.id.split('-')[1].charAt(0).toUpperCase() + image.id.split('-')[1].slice(1)}
-                  </h3>
-                  <p className="text-sm text-white/80">{image.description}</p>
+      <div className={cn(
+          "relative transition-opacity duration-1000",
+          showFeatures ? 'opacity-100' : 'opacity-0'
+        )}>
+        {featuresBgImage && (
+            <Image
+                src={featuresBgImage.imageUrl}
+                alt={featuresBgImage.description}
+                fill
+                className="object-cover"
+                data-ai-hint={featuresBgImage.imageHint}
+                style={{
+                  transform: `translateY(${parallax.y * 2}px)`,
+                }}
+            />
+        )}
+        <div className="absolute inset-0 bg-background/80" />
+        <div className="relative py-20">
+            <div className="container mx-auto">
+            <div className="mb-12 text-center">
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Explore the Frontier</h2>
+                <p className="mt-4 text-lg text-muted-foreground">Visualizing the journey ahead.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                {featureImages.map((image, index) => image && (
+                <div key={image.id} className="group relative h-96 overflow-hidden rounded-lg">
+                    <Image
+                    src={image.imageUrl}
+                    alt={image.description}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    data-ai-hint={image.imageHint}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    <div className="absolute bottom-0 p-6">
+                    <h3 className="text-xl font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+                        {image.id.split('-')[1].charAt(0).toUpperCase() + image.id.split('-')[1].slice(1)}
+                    </h3>
+                    <p className="text-sm text-white/80">{image.description}</p>
+                    </div>
                 </div>
-              </div>
-            ))}
-          </div>
+                ))}
+            </div>
+            </div>
         </div>
       </div>
 
