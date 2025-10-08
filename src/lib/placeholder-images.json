@@ -7,6 +7,12 @@
       "imageHint": "space technology"
     },
     {
+      "id": "home-background-iss",
+      "description": "International Space Station floating in space, for the home page background.",
+      "imageUrl": "https://images.unsplash.com/photo-1614728263952-84ea256ec677?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxpbnRlcm5hdGlvbmFsJTIwc3BhY2UlMjBzdGF0aW9ufGVufDB8fHx8MTc2MDE1MDU1Nnww&ixlib=rb-4.1.0&q=80&w=1920",
+      "imageHint": "space station"
+    },
+    {
       "id": "user-avatar",
       "description": "User avatar for profile",
       "imageUrl": "https://images.unsplash.com/photo-1735238614372-e5f6e96ef6eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhc3Ryb25hdXQlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTkzNzkzNzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
