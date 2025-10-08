@@ -58,6 +58,8 @@ const prompt = ai.definePrompt({
 
   The report MUST include the following sections with clear, bold, uppercase headings. Do not use markdown like '#' or '**'.
 
+  Under each heading, present the information in a point-wise format (e.g., using bullet points or a numbered list) for clarity.
+
   1.  EXECUTIVE SUMMARY
   2.  EMOTIONAL STATE ANALYSIS
   3.  STRESS LEVEL ASSESSMENT
