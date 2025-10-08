@@ -236,7 +236,7 @@ export default function MonitorPage() {
         clearInterval(analysisIntervalRef.current);
         analysisIntervalRef.current = null;
       }
-      setAnalysis(null); // Clear analysis when monitoring stops
+      setAnalysis(null); // Clear analysis when monitoring stops or media is off
     }
   
     return () => {
@@ -489,5 +489,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
