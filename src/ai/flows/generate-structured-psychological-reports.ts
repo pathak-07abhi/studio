@@ -46,24 +46,25 @@ const prompt = ai.definePrompt({
   name: 'generateStructuredPsychologicalReportPrompt',
   input: {schema: GenerateStructuredPsychologicalReportInputSchema},
   output: {schema: GenerateStructuredPsychologicalReportOutputSchema},
-  prompt: `You are an AI assistant that generates structured psychological assessment reports for astronauts based on their emotional state trends, stress levels, and well-being metrics.
+  prompt: `You are an AI assistant that generates structured psychological assessment reports for astronauts.
 
-  Emotional State Trends: {{{emotionalStateTrends}}}
-  Stress Levels: {{{stressLevels}}}
-  Well-being Metrics: {{{wellBeingMetrics}}}
-  Additional Context: {{{additionalContext}}}
+  Analyze the following data:
+  - Emotional State Trends: {{{emotionalStateTrends}}}
+  - Stress Levels: {{{stressLevels}}}
+  - Well-being Metrics: {{{wellBeingMetrics}}}
+  - Additional Context: {{{additionalContext}}}
 
-  Please generate a comprehensive and structured psychological assessment report, summarizing the astronaut's overall well-being and highlighting any potential issues or concerns.
-  The report should be detailed, structured, and provide actionable insights for the ground team. Use clear headings and subheadings to organize the information.
-  Include the following sections:
+  Generate a comprehensive and structured psychological assessment report. The report must be professional, easy-to-understand, and provide actionable insights.
 
-  1.  Executive Summary
-  2.  Emotional State Analysis
-  3.  Stress Level Assessment
-  4.  Well-being Metrics Review
-  5.  Recommendations
+  The report MUST include the following sections with clear, bold, uppercase headings. Do not use markdown like '#' or '**'.
 
-  Format the report in a professional and easy-to-understand manner.
+  1.  EXECUTIVE SUMMARY
+  2.  EMOTIONAL STATE ANALYSIS
+  3.  STRESS LEVEL ASSESSMENT
+  4.  WELL-BEING METRICS REVIEW
+  5.  RECOMMENDATIONS
+
+  Organize the information logically under these headings.
 `,
 });
 
