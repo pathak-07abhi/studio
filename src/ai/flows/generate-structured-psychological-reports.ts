@@ -46,25 +46,30 @@ const prompt = ai.definePrompt({
   name: 'generateStructuredPsychologicalReportPrompt',
   input: {schema: GenerateStructuredPsychologicalReportInputSchema},
   output: {schema: GenerateStructuredPsychologicalReportOutputSchema},
-  prompt: `You are an AI generating structured psychological reports for astronauts.
+  prompt: `You are an AI that generates structured psychological reports for astronauts.
 
-Analyze the following data concisely:
+Analyze the following data:
 - Emotional State Trends: {{{emotionalStateTrends}}}
 - Stress Levels: {{{stressLevels}}}
 - Well-being Metrics: {{{wellBeingMetrics}}}
 - Additional Context: {{{additionalContext}}}
 
-Generate a professional, structured report with actionable insights.
+Generate a professional report. The report must be in a clear, tabular format using key-value pairs.
+Use concise language and ensure all text is left-aligned. Do not use any markdown.
 
-The report MUST use the following uppercase headings. Do not use markdown like '#' or '**'.
-- EXECUTIVE SUMMARY
-- EMOTIONAL STATE ANALYSIS
-- STRESS LEVEL ASSESSMENT
-- WELL-BEING METRICS REVIEW
-- RECOMMENDATIONS
+The report MUST include the following sections with data presented as a table:
 
-Under each heading, use concise bullet points.
-All text, including headings and bullets, MUST be left-aligned with no indentation.
+EXECUTIVE SUMMARY:
+[Provide a brief, one-sentence summary of the overall assessment.]
+
+ASSESSMENT TABLE:
+Emotional State: [Key finding from trends]
+Stress Level:    [Key finding from stress levels]
+Well-being Score: [Key finding from well-being metrics]
+Key Concern:     [Identify the primary concern, if any]
+
+RECOMMENDATIONS:
+[Provide a concise, bulleted list of 2-3 actionable recommendations.]
 `,
 });
 
