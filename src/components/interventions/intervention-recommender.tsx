@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BrainCircuit, Loader2, Wand2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { useRealtimeData } from "@/context/realtime-data-provider";
 
 const emotionalStates = ["Stressed", "Anxious", "Fatigued", "Sad", "Overwhelmed"];
 
 export default function InterventionRecommender() {
   const [selectedState, setSelectedState] = useState("");
-  const [recommendations, setRecommendations] = useState<string[]>([]);
+  const { setRecommendedInterventions, recommendations } = useRealtimeData();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,11 +23,11 @@ export default function InterventionRecommender() {
 
     setIsLoading(true);
     setError(null);
-    setRecommendations([]);
+    setRecommendedInterventions([]);
 
     try {
       const result = await getInterventionRecommendations({ emotionalState: selectedState });
-      setRecommendations(result.recommendations);
+      setRecommendedInterventions(result.recommendations, selectedState);
     } catch (e) {
       setError("Failed to get recommendations. Please try again.");
       console.error(e);

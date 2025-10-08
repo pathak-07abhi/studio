@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import Chatbot from '@/components/tars/chatbot';
+import { RealtimeDataProvider } from '@/context/realtime-data-provider';
 
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <RealtimeDataProvider>
       <Header />
       <main className="min-h-[calc(100vh-4rem)] p-4 lg:p-6 bg-transparent">
         {children}
@@ -60,6 +61,6 @@ export default function AppLayout({
           </AlertDialogContent>
         </AlertDialog>
       </div>
-    </>
+    </RealtimeDataProvider>
   );
 }

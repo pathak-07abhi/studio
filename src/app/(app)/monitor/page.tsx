@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { detectEmotion, DetectEmotionOutput } from "@/ai/flows/detect-emotion";
 import WaveSurfer from 'wavesurfer.js';
 import RecordPlugin from 'wavesurfer.js/dist/plugins/record.esm.js'
+import { useRealtimeData } from "@/context/realtime-data-provider";
 
 export default function MonitorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -20,7 +21,7 @@ export default function MonitorPage() {
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
   const [lastRecordingUrl, setLastRecordingUrl] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<DetectEmotionOutput | null>(null);
+  
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isMonitoring, setIsMonitoring] = useState(false);
 
@@ -35,8 +36,8 @@ export default function MonitorPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
 
-
   const { toast } = useToast();
+  const { setAnalysis, analysis } = useRealtimeData();
 
   const setupWaveform = (stream: MediaStream) => {
     if (waveformContainerRef.current) {
@@ -63,15 +64,25 @@ export default function MonitorPage() {
 
   const destroyWaveform = () => {
     if (wavesurferRef.current) {
-        const record = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin;
-        if (record && record.isRecording()) {
-          record.stopRecording();
+        // Check if the record plugin is active and recording
+        const recordPlugin = wavesurferRef.current.getActivePlugins().find(p => p instanceof RecordPlugin) as RecordPlugin | undefined;
+        if (recordPlugin && recordPlugin.isRecording()) {
+          try {
+            recordPlugin.stopRecording();
+          } catch (e) {
+            console.warn("Could not stop recording, it might be already stopped.", e);
+          }
         }
-        wavesurferRef.current.destroy();
+        
+        // Only destroy if the instance exists
+        try {
+          wavesurferRef.current.destroy();
+        } catch (e) {
+            console.warn("Could not destroy wavesurfer, it might be already destroyed.", e);
+        }
         wavesurferRef.current = null;
     }
   };
-
 
   const getCameraStream = async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -209,6 +220,7 @@ export default function MonitorPage() {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
       }
+      // Ensure waveform is destroyed on component unmount
       if (wavesurferRef.current) {
         destroyWaveform();
       }
@@ -478,5 +490,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    

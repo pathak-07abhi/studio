@@ -1,5 +1,13 @@
 
 
+export type Intervention = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  imageId: string;
+}
+
 export const astronaut = {
   name: 'Cmdr. Eva Rostova',
   missionId: 'HERA-X-24',
@@ -26,7 +34,7 @@ export const activityFeed: { id: number; type: string; title: string; descriptio
     { id: 5, type: 'intervention', title: 'Mindfulness Session', description: '10-minute guided mindfulness.', timestamp: '2 days ago', icon: 'BrainCircuit' },
 ];
 
-export const interventions = [
+export const interventions: Intervention[] = [
   { id: 'breathing', title: 'Breathing Exercises', description: 'Guided sessions to calm your nervous system.', icon: 'Wind', imageId: 'intervention-breathing' },
   { id: 'grounding', title: 'Grounding Techniques', description: 'Reconnect with the present moment.', icon: 'Anchor', imageId: 'intervention-grounding' },
   { id: 'mindfulness', title: 'Mindfulness Activities', description: 'Cultivate awareness and reduce stress.', icon: 'BrainCircuit', imageId: 'intervention-mindfulness' },

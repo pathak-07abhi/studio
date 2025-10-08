@@ -1,6 +1,10 @@
+
+"use client";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { activityFeed } from "@/lib/data";
+import { useRealtimeData } from "@/context/realtime-data-provider";
 import * as LucideIcons from "lucide-react";
+import { formatDistanceToNow } from 'date-fns';
 
 type IconName = keyof typeof LucideIcons;
 
@@ -17,26 +21,36 @@ const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucidePr
 
 
 export default function ActivityFeed() {
+  const { activityFeed } = useRealtimeData();
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Recent Activity</CardTitle>
-        <CardDescription>A log of your recent interactions.</CardDescription>
+        <CardDescription>A log of your recent interactions and alerts.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {activityFeed.map((activity) => (
-            <div key={activity.id} className="flex items-start gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                <DynamicIcon name={activity.icon} className="h-5 w-5 text-muted-foreground" />
+          {activityFeed.length > 0 ? (
+            activityFeed.map((activity) => (
+              <div key={activity.id} className="flex items-start gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                  <DynamicIcon name={activity.icon} className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium">{activity.title}</p>
+                  <p className="text-sm text-muted-foreground">{activity.description}</p>
+                  <p className="text-xs text-muted-foreground pt-1">
+                    {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                  </p>
+                </div>
               </div>
-              <div className="flex-1">
-                <p className="font-medium">{activity.title}</p>
-                <p className="text-sm text-muted-foreground">{activity.description}</p>
-                <p className="text-xs text-muted-foreground pt-1">{activity.timestamp}</p>
-              </div>
+            ))
+          ) : (
+            <div className="text-center text-sm text-muted-foreground pt-4">
+              No recent activity.
             </div>
-          ))}
+          )}
         </div>
       </CardContent>
     </Card>
