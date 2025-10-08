@@ -18,21 +18,20 @@ const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucidePr
 
 
 export default function InterventionsCard() {
-  const { recommendedInterventions } = useRealtimeData();
-  const interventionsToShow = recommendedInterventions.length > 0 ? recommendedInterventions : allInterventions.slice(0, 4);
+  const { recommendedInterventions, latestMetrics } = useRealtimeData();
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Quick Interventions</CardTitle>
         <CardDescription>
-          {recommendedInterventions.length > 0
+          {latestMetrics.primaryEmotion
             ? "AI-recommended exercises based on your current state."
             : "Access guided exercises to improve your well-being."}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {interventionsToShow.map((item) => (
+        {recommendedInterventions.map((item) => (
           <Link key={item.id} href="/interventions" passHref>
             <Button variant="outline" className="h-20 w-full flex-col items-start justify-start p-4 text-left">
                 <div className="flex items-center gap-3">

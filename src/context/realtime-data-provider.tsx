@@ -1,9 +1,11 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef } from 'react';
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
+import { simulationData } from '@/lib/simulation-data';
+import { getInterventionRecommendations } from '@/ai/flows/adaptive-intervention-recommendations';
 
 type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
 
@@ -51,35 +53,27 @@ interface RealtimeDataContextType {
   activityFeed: Activity[];
   sessionLog: SessionLogEntry[];
   hasMonitoringData: boolean;
-  recommendations: string[];
   recommendedInterventions: Intervention[];
-  setRecommendedInterventions: (recs: string[], emotionalState: string) => void;
+  isSimulating: boolean;
+  startSimulation: () => void;
+  stopSimulation: () => void;
 }
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
 const HISTORY_LENGTH = 30; // Keep the last 30 data points
+const SIMULATION_INTERVAL = 5000; // 5 seconds
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
-  const [recommendations, setRecommendations] = useState<string[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
-
-  const setRecommendedInterventions = useCallback((recs: string[], emotionalState: string) => {
-    setRecommendations(recs);
-    if (recs.length > 0 && emotionalState) {
-        setActivityFeed(prev => [{
-            id: Date.now().toString(),
-            type: 'log',
-            title: 'Recommendations Generated',
-            description: `AI suggestions for feeling ${emotionalState.toLowerCase()}.`,
-            timestamp: Date.now(),
-            icon: 'Wand2',
-        }, ...prev].slice(0, 10));
-    }
-  }, []);
+  const [recommendations, setRecommendations] = useState<string[]>([]);
+  
+  const [isSimulating, setIsSimulating] = useState(false);
+  const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const simulationIndexRef = useRef(0);
 
   const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
@@ -96,7 +90,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
         .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
         .reduce((acc, e) => acc + e.score, 0) / (data.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel)).length || 1)
       )) || 50;
-
+      
       if (stressScore > 75) {
         setActivityFeed(prev => {
             const lastActivity = prev[0];
@@ -131,11 +125,35 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       });
 
     } else if (data === null) {
-      // Clear history when monitoring stops
       setHistory([]);
       setSessionLog([]);
     }
   }, []);
+
+  const startSimulation = useCallback(() => {
+    if (isSimulating) return;
+    setIsSimulating(true);
+    simulationIndexRef.current = 0;
+    
+    const runStep = () => {
+      const data = simulationData[simulationIndexRef.current];
+      setAnalysis(data);
+      simulationIndexRef.current = (simulationIndexRef.current + 1) % simulationData.length;
+    };
+    
+    runStep(); // Initial step
+    simulationIntervalRef.current = setInterval(runStep, SIMULATION_INTERVAL);
+  }, [isSimulating, setAnalysis]);
+
+  const stopSimulation = useCallback(() => {
+    setIsSimulating(false);
+    if (simulationIntervalRef.current) {
+      clearInterval(simulationIntervalRef.current);
+      simulationIntervalRef.current = null;
+    }
+    setAnalysis(null);
+  }, []);
+
 
   const latestMetrics = useMemo((): Metrics => {
     if (!analysis || !analysis.emotions || analysis.emotions.length === 0) {
@@ -166,22 +184,34 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
     };
   }, [analysis]);
-
+  
   const recommendedInterventions = useMemo(() => {
-    if (recommendations.length === 0) return [];
+    if (!latestMetrics.primaryEmotion || !latestMetrics.stress || latestMetrics.stress < 50) {
+      return allInterventions.slice(0, 4);
+    }
     
-    const matchedInterventions = recommendations.map(recText => {
-      const found = allInterventions.find(iv => recText.toLowerCase().includes(iv.title.toLowerCase()));
-      return found;
-    }).filter((item): item is Intervention => !!item);
+    const emotionLabel = latestMetrics.primaryEmotion.label;
     
-    const uniqueInterventions = Array.from(new Set(matchedInterventions.map(a => a.id)))
-        .map(id => {
-            return matchedInterventions.find(a => a.id === id) as Intervention
-        });
-        
-    return uniqueInterventions.slice(0, 4);
-  }, [recommendations]);
+    if (emotionLabel.toLowerCase().includes('stress') || emotionLabel.toLowerCase().includes('anxiety')) {
+      return [
+        allInterventions.find(i => i.id === 'breathing-exercises'),
+        allInterventions.find(i => i.id === 'grounding-techniques'),
+        allInterventions.find(i => i.id === 'mindfulness-activities'),
+        allInterventions.find(i => i.id === 'positive-psychology'),
+      ].filter(Boolean) as Intervention[];
+    }
+    if (emotionLabel.toLowerCase().includes('sad') || emotionLabel.toLowerCase().includes('depression')) {
+        return [
+            allInterventions.find(i => i.id === 'positive-psychology'),
+            allInterventions.find(i => i.id === 'mindfulness-activities'),
+            allInterventions.find(i => i.id === 'breathing-exercises'),
+            allInterventions.find(i => i.id === 'grounding-techniques'),
+        ].filter(Boolean) as Intervention[];
+    }
+    
+    return allInterventions.slice(0, 4);
+  }, [latestMetrics.primaryEmotion, latestMetrics.stress]);
+
 
   const value = {
     analysis,
@@ -191,9 +221,10 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     activityFeed,
     sessionLog,
     hasMonitoringData: history.length > 0,
-    recommendations,
     recommendedInterventions,
-    setRecommendedInterventions,
+    isSimulating,
+    startSimulation,
+    stopSimulation,
   };
 
   return (
