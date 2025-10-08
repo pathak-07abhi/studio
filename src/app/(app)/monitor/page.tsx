@@ -136,7 +136,7 @@ export default function MonitorPage() {
       console.error("Error setting up recorder:", e);
       setIsLoading(false);
     }
-  }, [isCameraOn, isMicOn, setAnalysis, isLoading, toast]);
+  }, [setAnalysis, isLoading, toast, isCameraOn, isMicOn]);
 
 
   useEffect(() => {
