@@ -8,13 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BrainCircuit, Loader2, Wand2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { useRealtimeData } from "@/context/realtime-data-provider";
 
 const emotionalStates = ["Stressed", "Anxious", "Fatigued", "Sad", "Overwhelmed"];
 
 export default function InterventionRecommender() {
   const [selectedState, setSelectedState] = useState("");
-  const { setRecommendedInterventions, recommendations } = useRealtimeData();
+  const [recommendations, setRecommendations] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,11 +22,11 @@ export default function InterventionRecommender() {
 
     setIsLoading(true);
     setError(null);
-    setRecommendedInterventions([], "");
+    setRecommendations([]);
 
     try {
       const result = await getInterventionRecommendations({ emotionalState: selectedState });
-      setRecommendedInterventions(result.recommendations, selectedState);
+      setRecommendations(result.recommendations);
     } catch (e) {
       setError("Failed to get recommendations. Please try again.");
       console.error(e);

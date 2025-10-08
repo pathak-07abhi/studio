@@ -1,10 +1,10 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef, useEffect } from 'react';
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
-import { getInterventionRecommendations } from '@/ai/flows/adaptive-intervention-recommendations';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
+import { simulationData } from '@/lib/simulation-data';
 
 type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
 
@@ -55,11 +55,15 @@ interface RealtimeDataContextType {
   recommendations: string[];
   recommendedInterventions: Intervention[];
   setRecommendedInterventions: (recs: string[], emotionalState: string) => void;
+  isSimulating: boolean;
+  startSimulation: () => void;
+  stopSimulation: () => void;
 }
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
-const HISTORY_LENGTH = 30; // Keep the last 30 data points (e.g., 15 minutes of data at 30s interval)
+const HISTORY_LENGTH = 30; // Keep the last 30 data points
+const SIMULATION_INTERVAL = 5000; // 5 seconds
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
@@ -67,8 +71,11 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
-  const recommendationCooldown = useRef(false);
   
+  const [isSimulating, setIsSimulating] = useState(false);
+  const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const simulationIndexRef = useRef(0);
+
   const setRecommendedInterventions = useCallback((recs: string[], emotionalState: string) => {
     setRecommendations(recs);
     if (recs.length > 0 && emotionalState) {
@@ -89,11 +96,10 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     if (data && data.emotions && data.emotions.length > 0) {
       const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score || 0;
       
-      const primaryEmotion = [...data.emotions].sort((a, b) => b.score - a.score)[0];
-      const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
-      const focusScore = 0; // Focus is not a returned emotion
-      
       const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
+      
+      const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
+      const focusScore = 100 - stressScore; // Simple inverse correlation for focus
       
       const moodScore = (100 - (data.emotions
         .filter(e => negativeEmotions.includes(e.label as EmotionLabel))
@@ -103,31 +109,18 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       if (stressScore > 75) {
         setActivityFeed(prev => {
             const lastActivity = prev[0];
-            // Avoid flooding the feed with the same alert
-            if(lastActivity?.type === 'alert' && lastActivity.title.includes('High Anxiety/Stress Detected')){
+            if(lastActivity?.type === 'alert' && lastActivity.title.includes('High Stress Detected')){
                 return prev;
             }
             return [{
                 id: Date.now().toString(),
                 type: 'alert',
-                title: 'High Anxiety/Stress Detected',
+                title: 'High Stress Detected',
                 description: `Levels are at ${stressScore.toFixed(0)}%.`,
                 timestamp: Date.now(),
                 icon: 'ShieldAlert',
             }, ...prev].slice(0, 10);
         });
-
-        // Trigger recommendation flow if not on cooldown
-        if (!recommendationCooldown.current) {
-            recommendationCooldown.current = true;
-            getInterventionRecommendations({ emotionalState: primaryEmotion.label })
-                .then(result => {
-                    setRecommendedInterventions(result.recommendations, primaryEmotion.label);
-                })
-                .catch(e => console.error("Failed to get auto-recommendations", e));
-            // Set cooldown for 5 minutes
-            setTimeout(() => { recommendationCooldown.current = false; }, 5 * 60 * 1000);
-        }
       }
 
       setHistory(prev => [...prev, {
@@ -147,7 +140,37 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       });
 
     }
-  }, [setRecommendedInterventions]);
+  }, []);
+
+  const runSimulationStep = useCallback(() => {
+    const nextData = simulationData[simulationIndexRef.current];
+    setAnalysis(nextData);
+    simulationIndexRef.current = (simulationIndexRef.current + 1) % simulationData.length;
+  }, [setAnalysis]);
+
+  const startSimulation = useCallback(() => {
+    if (isSimulating) return;
+    setIsSimulating(true);
+    runSimulationStep(); // Run immediately
+    simulationIntervalRef.current = setInterval(runSimulationStep, SIMULATION_INTERVAL);
+  }, [isSimulating, runSimulationStep]);
+
+  const stopSimulation = useCallback(() => {
+    setIsSimulating(false);
+    if (simulationIntervalRef.current) {
+      clearInterval(simulationIntervalRef.current);
+      simulationIntervalRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    // Cleanup on unmount
+    return () => {
+      if (simulationIntervalRef.current) {
+        clearInterval(simulationIntervalRef.current);
+      }
+    };
+  }, []);
 
   const latestMetrics = useMemo((): Metrics => {
     if (!analysis || !analysis.emotions || analysis.emotions.length === 0) {
@@ -158,7 +181,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
 
     const stress = getScore("Anxiety") || getScore("Emotional Distress") || null;
-    const focus = null; // No "Focus" emotion
+    const focus = stress ? 100 - stress : null;
     
     const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"];
       
@@ -187,16 +210,13 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       return found;
     }).filter((item): item is Intervention => !!item);
     
-    // Remove duplicates
     const uniqueInterventions = Array.from(new Set(matchedInterventions.map(a => a.id)))
         .map(id => {
             return matchedInterventions.find(a => a.id === id) as Intervention
         });
         
     return uniqueInterventions.slice(0, 4);
-
   }, [recommendations]);
-
 
   const value = {
     analysis,
@@ -209,6 +229,9 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     recommendations,
     recommendedInterventions,
     setRecommendedInterventions,
+    isSimulating,
+    startSimulation,
+    stopSimulation,
   };
 
   return (
