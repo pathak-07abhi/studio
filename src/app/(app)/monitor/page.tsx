@@ -98,9 +98,10 @@ export default function MonitorPage() {
       setIsAnalyzing(false);
       return;
     }
-
+    
+    const mimeType = isVideoOn && isAudioOn ? 'video/webm;codecs=vp8,opus' : (isVideoOn ? 'video/webm' : 'audio/webm');
     const tempStream = new MediaStream(tracksToRecord);
-    const tempRecorder = new MediaRecorder(tempStream, { mimeType: isVideoOn ? 'video/webm' : 'audio/webm' });
+    const tempRecorder = new MediaRecorder(tempStream, { mimeType });
     const chunks: Blob[] = [];
     
     tempRecorder.ondataavailable = e => chunks.push(e.data);
@@ -429,5 +430,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
