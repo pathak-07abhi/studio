@@ -27,8 +27,8 @@
     {
       "id": "intervention-breathing-box",
       "description": "Image for box breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1604085072488-b3d567117565?w=600",
-      "imageHint": "calm ocean"
+      "imageUrl": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600",
+      "imageHint": "calm meditation"
     },
     {
       "id": "intervention-breathing-478",
@@ -39,7 +39,7 @@
     {
       "id": "intervention-breathing-diaphragmatic",
       "description": "Image for diaphragmatic breathing exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1528502668519-c023431a6a12?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1475113548554-5a36f1f523d6?w=600",
       "imageHint": "gentle waves"
     },
     {
@@ -57,7 +57,7 @@
     {
       "id": "intervention-mindfulness-observation",
       "description": "Image for mindful observation exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1487017149569-a829b35b4ude?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1518621736915-f3b17a1d096e?w=600",
       "imageHint": "detailed leaf"
     },
     {
@@ -81,7 +81,7 @@
     {
       "id": "intervention-positive-psychology-three-things",
       "description": "Image for three good things exercise",
-      "imageUrl": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?w=600",
       "imageHint": "happy moments"
     },
     {
@@ -99,7 +99,7 @@
     {
       "id": "intervention-grounding-54321",
       "description": "Image for 5-4-3-2-1 grounding technique",
-      "imageUrl": "https://images.unsplash.com/photo-1601758124574-a544131b7d53?w=600",
+      "imageUrl": "https://images.unsplash.com/photo-1523730205928-552636b0a32a?w=600",
       "imageHint": "sensory garden"
     },
     {
