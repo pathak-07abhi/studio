@@ -76,7 +76,7 @@ export default function RootPage() {
           <div className="mt-10">
             <Button asChild size="lg" className="group border border-transparent hover:border-white/20 hover:bg-white/10 hover:backdrop-blur-sm">
               <Link href="/dashboard">
-                Access Mission Control
+                <span className="transition-transform duration-300 group-hover:scale-105">Access Mission Control</span>
                 <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
