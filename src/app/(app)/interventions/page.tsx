@@ -2,16 +2,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
 import { interventions } from "@/lib/data";
 import Link from "next/link";
-import * as LucideIcons from "lucide-react";
+import { Wind, Anchor, BrainCircuit, Sparkles, Activity } from "lucide-react";
+import type { LucideProps } from "lucide-react";
 
-type IconName = keyof typeof LucideIcons;
-
-const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucideProps) => {
-    const IconComponent = LucideIcons[name as IconName] as React.FC<LucideIcons.LucideProps>;
-    if (!IconComponent) return <LucideIcons.Activity {...props} />;
-    return <IconComponent {...props} />;
+const iconMap: { [key: string]: React.FC<LucideProps> } = {
+  Wind,
+  Anchor,
+  BrainCircuit,
+  Sparkles,
 };
 
+const DynamicIcon = ({ name, ...props }: { name: string } & LucideProps) => {
+    const IconComponent = iconMap[name];
+    if (!IconComponent) return <Activity {...props} />;
+    return <IconComponent {...props} />;
+};
 
 export default function InterventionsPage() {
   return (
