@@ -181,7 +181,7 @@ export default function MonitorPage() {
   useEffect(() => {
     if (isMonitoring && (isVideoOn || isAudioOn)) {
       performAnalysis(); // Initial analysis
-      analysisIntervalRef.current = setInterval(performAnalysis, 5000); // Every 5 seconds
+      analysisIntervalRef.current = setInterval(performAnalysis, 15000); // Every 15 seconds
     } else {
       if (analysisIntervalRef.current) {
         clearInterval(analysisIntervalRef.current);
@@ -432,3 +432,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
