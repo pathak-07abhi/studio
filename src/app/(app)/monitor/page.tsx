@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -196,6 +197,7 @@ export default function MonitorPage() {
       }
     };
     initialize();
+    
     return () => {
       isMounted = false;
       if (mediaStreamRef.current) {
@@ -207,7 +209,9 @@ export default function MonitorPage() {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
       }
-      destroyWaveform();
+      if (wavesurferRef.current) {
+        destroyWaveform();
+      }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -474,3 +478,5 @@ export default function MonitorPage() {
     </div>
   );
 }
+
+    
