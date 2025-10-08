@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import InterventionRecommender from "@/components/interventions/intervention-recommender";
-import { interventions } from "@/lib/data";
+import { interventionCategories } from "@/lib/data";
 import Link from "next/link";
-import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight } from "lucide-react";
+import { Wind, Anchor, BrainCircuit, Sparkles, Activity, ArrowRight, Leaf, Waves, Sun } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -13,6 +13,9 @@ const iconMap: { [key: string]: React.FC<LucideProps> } = {
   Anchor,
   BrainCircuit,
   Sparkles,
+  Leaf,
+  Waves,
+  Sun,
 };
 
 const DynamicIcon = ({ name, ...props }: { name: string } & LucideProps) => {
@@ -33,47 +36,52 @@ export default function InterventionsPage() {
 
       <InterventionRecommender />
 
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Explore All Interventions</h2>
-        <p className="text-muted-foreground">Browse our library of guided exercises.</p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {interventions.map((intervention) => {
-          const image = PlaceHolderImages.find(img => img.id === intervention.imageId);
-          return (
-            <Card key={intervention.id} className="group flex flex-col overflow-hidden">
-                <div className="relative h-40 w-full overflow-hidden">
-                  {image && (
-                    <Image
-                      src={image.imageUrl}
-                      alt={intervention.title}
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      data-ai-hint={image.imageHint}
-                    />
-                  )}
-                </div>
-              <CardHeader className="flex-grow">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-primary/10 p-2">
-                    <DynamicIcon name={intervention.icon} className="h-5 w-5 text-primary" />
-                  </div>
-                  <CardTitle className="text-lg">{intervention.title}</CardTitle>
-                </div>
-                <CardDescription className="pt-2">{intervention.description}</CardDescription>
-              </CardHeader>
-              <CardFooter>
-                 <Button asChild variant="outline" className="w-full">
-                    <Link href="#">
-                      Start Session
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          )
-        })}
+      <div className="space-y-12">
+        {interventionCategories.map((category) => (
+          <section key={category.id}>
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold tracking-tight">{category.title}</h2>
+              <p className="text-muted-foreground">{category.description}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {category.sessions.map((session) => {
+                const image = PlaceHolderImages.find(img => img.id === session.imageId);
+                return (
+                  <Card key={session.id} className="group flex flex-col overflow-hidden">
+                    <div className="relative h-40 w-full overflow-hidden">
+                      {image && (
+                        <Image
+                          src={image.imageUrl}
+                          alt={session.title}
+                          fill
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          data-ai-hint={image.imageHint}
+                        />
+                      )}
+                    </div>
+                    <CardHeader className="flex-grow">
+                        <div className="flex items-center gap-3">
+                            <div className="rounded-lg bg-primary/10 p-2">
+                                <DynamicIcon name={session.icon} className="h-5 w-5 text-primary" />
+                            </div>
+                            <CardTitle className="text-lg">{session.title}</CardTitle>
+                        </div>
+                        <CardDescription className="pt-2">{session.description}</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                      <Button asChild variant="outline" className="w-full">
+                          <Link href="#">
+                            Start Session
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </Link>
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                )
+              })}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
