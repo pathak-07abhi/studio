@@ -38,10 +38,10 @@ export const interventionCategories = [
     title: 'Breathing Exercises',
     description: 'Guided sessions to regulate your nervous system and promote calmness.',
     sessions: [
-      { id: 'box-breathing', title: 'Box Breathing', description: 'A simple technique to focus the mind.', icon: 'Wind', imageId: 'intervention-breathing' },
-      { id: '4-7-8-breathing', title: '4-7-8 Breathing', description: 'A relaxing breath for sleep and anxiety.', icon: 'Waves', imageId: 'intervention-breathing' },
-      { id: 'diaphragmatic-breathing', title: 'Belly Breathing', description: 'Engage your diaphragm for deep relaxation.', icon: 'Wind', imageId: 'intervention-breathing' },
-      { id: 'alternate-nostril', title: 'Alternate Nostril', description: 'Balance brain hemispheres and calm the mind.', icon: 'Wind', imageId: 'intervention-breathing' },
+      { id: 'box-breathing', title: 'Box Breathing', description: 'A simple technique to focus the mind.', icon: 'Wind', imageId: 'intervention-breathing-box' },
+      { id: '4-7-8-breathing', title: '4-7-8 Breathing', description: 'A relaxing breath for sleep and anxiety.', icon: 'Waves', imageId: 'intervention-breathing-478' },
+      { id: 'diaphragmatic-breathing', title: 'Belly Breathing', description: 'Engage your diaphragm for deep relaxation.', icon: 'Wind', imageId: 'intervention-breathing-diaphragmatic' },
+      { id: 'alternate-nostril', title: 'Alternate Nostril', description: 'Balance brain hemispheres and calm the mind.', icon: 'Wind', imageId: 'intervention-breathing-alternate-nostril' },
     ]
   },
   {
@@ -49,10 +49,10 @@ export const interventionCategories = [
     title: 'Mindfulness Activities',
     description: 'Cultivate awareness and reduce stress by focusing on the present moment.',
     sessions: [
-      { id: 'body-scan', title: 'Body Scan', description: 'Bring awareness to physical sensations.', icon: 'BrainCircuit', imageId: 'intervention-mindfulness' },
-      { id: 'mindful-observation', title: 'Mindful Observation', description: 'Focus on a single object to train attention.', icon: 'Leaf', imageId: 'intervention-mindfulness' },
-      { id: 'loving-kindness', title: 'Loving-Kindness', description: 'Cultivate feelings of warmth and kindness.', icon: 'Sparkles', imageId: 'intervention-mindfulness' },
-      { id: 'mindful-walking', title: 'Mindful Walking', description: 'Pay attention to the movement of your body.', icon: 'Activity', imageId: 'intervention-mindfulness' },
+      { id: 'body-scan', title: 'Body Scan', description: 'Bring awareness to physical sensations.', icon: 'BrainCircuit', imageId: 'intervention-mindfulness-body-scan' },
+      { id: 'mindful-observation', title: 'Mindful Observation', description: 'Focus on a single object to train attention.', icon: 'Leaf', imageId: 'intervention-mindfulness-observation' },
+      { id: 'loving-kindness', title: 'Loving-Kindness', description: 'Cultivate feelings of warmth and kindness.', icon: 'Sparkles', imageId: 'intervention-mindfulness-kindness' },
+      { id: 'mindful-walking', title: 'Mindful Walking', description: 'Pay attention to the movement of your body.', icon: 'Activity', imageId: 'intervention-mindfulness-walking' },
     ]
   },
   {
@@ -60,9 +60,9 @@ export const interventionCategories = [
     title: 'Positive Psychology',
     description: 'Exercises designed to cultivate positive feelings, behaviors, and thoughts.',
     sessions: [
-      { id: 'gratitude-journal', title: 'Gratitude Journal', description: 'Note things you are grateful for.', icon: 'Sun', imageId: 'intervention-positive-psychology' },
-      { id: 'three-good-things', title: 'Three Good Things', description: 'Recall three positive events of your day.', icon: 'Sparkles', imageId: 'intervention-positive-psychology' },
-      { id: 'best-possible-self', title: 'Best Possible Self', description: 'Visualize your future successes.', icon: 'Sparkles', imageId: 'intervention-positive-psychology' },
+      { id: 'gratitude-journal', title: 'Gratitude Journal', description: 'Note things you are grateful for.', icon: 'Sun', imageId: 'intervention-positive-psychology-gratitude' },
+      { id: 'three-good-things', title: 'Three Good Things', description: 'Recall three positive events of your day.', icon: 'Sparkles', imageId: 'intervention-positive-psychology-three-things' },
+      { id: 'best-possible-self', title: 'Best Possible Self', description: 'Visualize your future successes.', icon: 'Sparkles', imageId: 'intervention-positive-psychology-best-self' },
     ]
   },
    {
@@ -70,9 +70,8 @@ export const interventionCategories = [
     title: 'Grounding Techniques',
     description: 'Reconnect with the present moment when feeling overwhelmed.',
     sessions: [
-      { id: '5-4-3-2-1-technique', title: '5-4-3-2-1 Senses', description: 'Use your five senses to ground yourself.', icon: 'Anchor', imageId: 'intervention-grounding' },
-      { id: 'chair-grounding', title: 'Chair Grounding', description: 'Feel the connection of your body to your chair.', icon: 'Anchor', imageId: 'intervention-grounding' },
+      { id: '5-4-3-2-1-technique', title: '5-4-3-2-1 Senses', description: 'Use your five senses to ground yourself.', icon: 'Anchor', imageId: 'intervention-grounding-54321' },
+      { id: 'chair-grounding', title: 'Chair Grounding', description: 'Feel the connection of your body to your chair.', icon: 'Anchor', imageId: 'intervention-grounding-chair' },
     ]
   }
 ];
-

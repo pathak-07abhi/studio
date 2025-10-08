@@ -25,28 +25,82 @@
       "imageHint": "webcam view"
     },
     {
-      "id": "intervention-breathing",
-      "description": "Image for breathing exercises intervention",
-      "imageUrl": "https://picsum.photos/seed/breathing/600/400",
-      "imageHint": "calm nature"
+      "id": "intervention-breathing-box",
+      "description": "Image for box breathing exercise",
+      "imageUrl": "https://picsum.photos/seed/box-breathing/600/400",
+      "imageHint": "calm ocean"
     },
     {
-      "id": "intervention-grounding",
-      "description": "Image for grounding techniques intervention",
-      "imageUrl": "https://picsum.photos/seed/grounding/600/400",
-      "imageHint": "forest floor"
+      "id": "intervention-breathing-478",
+      "description": "Image for 4-7-8 breathing exercise",
+      "imageUrl": "https://picsum.photos/seed/478-breathing/600/400",
+      "imageHint": "peaceful lake"
     },
     {
-      "id": "intervention-mindfulness",
-      "description": "Image for mindfulness activities intervention",
-      "imageUrl": "https://picsum.photos/seed/mindfulness/600/400",
-      "imageHint": "zen garden"
+      "id": "intervention-breathing-diaphragmatic",
+      "description": "Image for diaphragmatic breathing exercise",
+      "imageUrl": "https://picsum.photos/seed/diaphragmatic-breathing/600/400",
+      "imageHint": "gentle waves"
     },
     {
-      "id": "intervention-positive-psychology",
-      "description": "Image for positive psychology intervention",
-      "imageUrl": "https://picsum.photos/seed/positive/600/400",
-      "imageHint": "sunshine person"
+      "id": "intervention-breathing-alternate-nostril",
+      "description": "Image for alternate nostril breathing exercise",
+      "imageUrl": "https://picsum.photos/seed/alternate-nostril-breathing/600/400",
+      "imageHint": "balanced stones"
+    },
+    {
+      "id": "intervention-mindfulness-body-scan",
+      "description": "Image for body scan meditation",
+      "imageUrl": "https://picsum.photos/seed/body-scan/600/400",
+      "imageHint": "tranquil forest"
+    },
+    {
+      "id": "intervention-mindfulness-observation",
+      "description": "Image for mindful observation exercise",
+      "imageUrl": "https://picsum.photos/seed/mindful-observation/600/400",
+      "imageHint": "detailed leaf"
+    },
+    {
+      "id": "intervention-mindfulness-kindness",
+      "description": "Image for loving-kindness meditation",
+      "imageUrl": "https://picsum.photos/seed/loving-kindness/600/400",
+      "imageHint": "warm sunrise"
+    },
+    {
+      "id": "intervention-mindfulness-walking",
+      "description": "Image for mindful walking meditation",
+      "imageUrl": "https://picsum.photos/seed/mindful-walking/600/400",
+      "imageHint": "forest path"
+    },
+    {
+      "id": "intervention-positive-psychology-gratitude",
+      "description": "Image for gratitude journal exercise",
+      "imageUrl": "https://picsum.photos/seed/gratitude-journal/600/400",
+      "imageHint": "sunrise journal"
+    },
+    {
+      "id": "intervention-positive-psychology-three-things",
+      "description": "Image for three good things exercise",
+      "imageUrl": "https://picsum.photos/seed/three-good-things/600/400",
+      "imageHint": "happy moments"
+    },
+    {
+      "id": "intervention-positive-psychology-best-self",
+      "description": "Image for best possible self exercise",
+      "imageUrl": "https://picsum.photos/seed/best-possible-self/600/400",
+      "imageHint": "mountain peak"
+    },
+    {
+      "id": "intervention-grounding-54321",
+      "description": "Image for 5-4-3-2-1 grounding technique",
+      "imageUrl": "https://picsum.photos/seed/54321-technique/600/400",
+      "imageHint": "sensory garden"
+    },
+    {
+      "id": "intervention-grounding-chair",
+      "description": "Image for chair grounding technique",
+      "imageUrl": "https://picsum.photos/seed/chair-grounding/600/400",
+      "imageHint": "stable chair"
     }
   ]
 }
