@@ -63,7 +63,7 @@ Your analysis process should be as follows:
 
 2.  **Synthesize Findings**: After analyzing the inputs, synthesize your findings into a single, cohesive assessment. If cues from different modalities conflict, use your expert judgment to determine the most likely emotional state.
 
-3.  **Determine Scores**: Based on your comprehensive analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Happy", "Peaceful", "Fear", "Sad", "Anger", "Stress", "Fatigue", and "Focus".
+3.  **Determine Scores**: Based on your comprehensive analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", and "Emotional Distress".
 
 4.  **Calculate Overall Confidence**: Finally, provide an overall confidence score for your entire prediction, reflecting how certain you are about the combined analysis.
 

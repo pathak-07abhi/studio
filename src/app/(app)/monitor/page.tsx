@@ -289,12 +289,16 @@ export default function MonitorPage() {
   
   const getProgressColor = (label: string) => {
     const lowerCaseLabel = label.toLowerCase();
-    if (["anxiety", "stress", "fatigue", "sad", "anger", "fear"].includes(lowerCaseLabel)) {
+    const negativeEmotions = ["loneliness", "homesickness", "depression", "anxiety", "irritability", "mood swings", "emotional distress", "stress", "fatigue", "sad", "anger", "fear"];
+    
+    if (negativeEmotions.includes(lowerCaseLabel)) {
         return "[&>div]:bg-destructive";
     }
+    
     if (["happy", "peaceful", "calm", "focus"].includes(lowerCaseLabel)) {
         return "[&>div]:bg-green-500";
     }
+    
     return "";
   }
 
@@ -377,7 +381,7 @@ export default function MonitorPage() {
         </Card>
       </div>
 
-      <div className="lg:col-span-1 space-y-6">
+      <div className="space-y-6 lg:col-span-1">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Real-time Analysis</CardTitle>
@@ -400,7 +404,7 @@ export default function MonitorPage() {
                         </div>
                     ))
                 ) : (
-                    <div className="text-center text-sm text-muted-foreground pt-8">
+                    <div className="pt-8 text-center text-sm text-muted-foreground">
                         {isMonitoring && (isAudioOn || isVideoOn) ? "Waiting for first analysis..." : "Enable video or audio to see analysis."}
                     </div>
                 )}
