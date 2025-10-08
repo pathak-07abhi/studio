@@ -24,6 +24,7 @@ export default function RootPage() {
 
   useEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
+      if (window.innerWidth < 768) return; // Disable parallax on mobile
       const { clientX, clientY } = event;
       const x = (clientX / window.innerWidth - 0.5) * 30;
       const y = (clientY / window.innerHeight - 0.5) * 30;
@@ -76,7 +77,7 @@ export default function RootPage() {
               <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground">Monitor</Link>
               <Link href="/interventions" className="text-muted-foreground transition-colors hover:text-foreground">Wellness</Link>
             </nav>
-            <Button asChild variant="outline" className="bg-transparent hover:bg-white/10">
+            <Button asChild variant="outline" className="border-white/20 bg-transparent transition-all duration-300 hover:scale-105 hover:border-white/50 hover:bg-white/10 hover:backdrop-blur-sm">
               <Link href="/login">Login</Link>
             </Button>
           </div>
