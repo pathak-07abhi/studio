@@ -18,13 +18,13 @@ export default function DashboardPage() {
       {!hasMonitoringData && (
         <Alert>
           <Info className="h-4 w-4" />
-          <AlertTitle>No Real-time Data</AlertTitle>
+          <AlertTitle>No Monitoring Data</AlertTitle>
           <AlertDescription>
             To see your live dashboard, please visit the{" "}
             <Link href="/monitor" className="font-bold underline">
               Live Monitoring
             </Link>{" "}
-            page and start the simulation.
+            page and start a session.
           </AlertDescription>
         </Alert>
       )}

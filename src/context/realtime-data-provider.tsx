@@ -52,9 +52,9 @@ interface RealtimeDataContextType {
   sessionLog: SessionLogEntry[];
   hasMonitoringData: boolean;
   recommendedInterventions: Intervention[];
-  isSimulating: boolean;
-  startSimulation: () => void;
-  stopSimulation: () => void;
+  isMonitoring: boolean;
+  startMonitoring: () => void;
+  stopMonitoring: () => void;
 }
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
@@ -68,7 +68,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
   
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [isMonitoring, setIsMonitoring] = useState(false);
   const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const simulationIndexRef = useRef(0);
 
@@ -126,9 +126,9 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const startSimulation = useCallback(() => {
-    if (isSimulating) return;
-    setIsSimulating(true);
+  const startMonitoring = useCallback(() => {
+    if (isMonitoring) return;
+    setIsMonitoring(true);
     simulationIndexRef.current = 0;
     
     const runStep = () => {
@@ -139,10 +139,10 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     
     runStep(); // Initial step
     simulationIntervalRef.current = setInterval(runStep, SIMULATION_INTERVAL);
-  }, [isSimulating, processAnalysisData]);
+  }, [isMonitoring, processAnalysisData]);
 
-  const stopSimulation = useCallback(() => {
-    setIsSimulating(false);
+  const stopMonitoring = useCallback(() => {
+    setIsMonitoring(false);
     if (simulationIntervalRef.current) {
       clearInterval(simulationIntervalRef.current);
       simulationIntervalRef.current = null;
@@ -216,9 +216,9 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     sessionLog,
     hasMonitoringData: history.length > 0,
     recommendedInterventions,
-    isSimulating,
-    startSimulation,
-    stopSimulation,
+    isMonitoring,
+    startMonitoring,
+    stopMonitoring,
   };
 
   return (

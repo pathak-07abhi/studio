@@ -11,11 +11,10 @@ import { useRealtimeData } from "@/context/realtime-data-provider";
 import SessionLog from "@/components/monitor/session-log";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 
 export default function MonitorPage() {
-  const { analysis, startSimulation, stopSimulation, isSimulating } = useRealtimeData();
+  const { analysis, startMonitoring, stopMonitoring, isMonitoring } = useRealtimeData();
   const videoPlaceholder = PlaceHolderImages.find(img => img.id === "video-feed-placeholder");
 
   const [isCameraOn, setIsCameraOn] = useState(true);
@@ -41,19 +40,13 @@ export default function MonitorPage() {
       <div className="lg:col-span-2 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Data Simulation Control</CardTitle>
+            <CardTitle>Monitoring Control</CardTitle>
           </CardHeader>
           <CardContent>
-            <Alert>
-              <AlertTitle>Simulation Mode Active</AlertTitle>
-              <AlertDescription>
-                This page is running in simulation mode. Real-time emotion detection is disabled, and pre-defined data is being used to populate the dashboard. You can start and stop the simulation below.
-              </AlertDescription>
-            </Alert>
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-              <Button size="lg" variant={isSimulating ? "destructive" : "default"} onClick={isSimulating ? stopSimulation : startSimulation}>
-                {isSimulating ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
-                {isSimulating ? "Stop Simulation" : "Start Simulation"}
+              <Button size="lg" variant={isMonitoring ? "destructive" : "default"} onClick={isMonitoring ? stopMonitoring : startMonitoring}>
+                {isMonitoring ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
+                {isMonitoring ? "Stop Monitoring" : "Start Monitoring"}
               </Button>
             </div>
           </CardContent>
@@ -84,15 +77,25 @@ export default function MonitorPage() {
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                {isSimulating && <div className="absolute top-4 left-4"><Badge variant="destructive">SIMULATING</Badge></div>}
+                {isMonitoring && (
+                  <div className="absolute top-4 left-4 flex items-center gap-2 text-white">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                    <span className="text-sm font-semibold">REC</span>
+                  </div>
+                )}
                 
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center text-white p-4 rounded-lg bg-black/50">
-                        <VideoOff className="mx-auto h-12 w-12" />
-                        <p className="mt-2 font-bold">Live Feed Disabled</p>
-                        <p className="text-sm">Using simulated data for analysis</p>
-                    </div>
-                </div>
+                {!isMonitoring && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center text-white p-4 rounded-lg bg-black/50">
+                          <VideoOff className="mx-auto h-12 w-12" />
+                          <p className="mt-2 font-bold">Monitoring Paused</p>
+                          <p className="text-sm">Press "Start Monitoring" to begin analysis</p>
+                      </div>
+                  </div>
+                )}
             </div>
           </CardContent>
         </Card>
@@ -101,8 +104,8 @@ export default function MonitorPage() {
       <div className="space-y-6 lg:col-span-1">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Simulated Analysis</CardTitle>
-            {isSimulating && <Loader2 className="h-5 w-5 text-muted-foreground animate-spin" />}
+            <CardTitle>Real-time Analysis</CardTitle>
+            {isMonitoring && <Loader2 className="h-5 w-5 text-muted-foreground animate-spin" />}
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
@@ -122,7 +125,7 @@ export default function MonitorPage() {
                     ))
                 ) : (
                     <div className="pt-8 text-center text-sm text-muted-foreground">
-                        {isSimulating ? "Waiting for first analysis..." : "Start simulation to see data."}
+                        {isMonitoring ? "Waiting for first analysis..." : "Start monitoring to see data."}
                     </div>
                 )}
               </div>
