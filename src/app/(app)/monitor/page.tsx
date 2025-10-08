@@ -198,7 +198,7 @@ export default function MonitorPage() {
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMonitoring, isVideoOn, isAudioOn, isAnalyzing]);
+  }, [isMonitoring, isVideoOn, isAudioOn]);
   
   useEffect(() => {
     if (isRecording) {
@@ -434,5 +434,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
