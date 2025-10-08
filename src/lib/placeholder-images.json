@@ -27,79 +27,79 @@
     {
       "id": "intervention-breathing-box",
       "description": "Image for box breathing exercise",
-      "imageUrl": "https://picsum.photos/seed/box-breathing/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjYWxtJTIwb2NlYW58ZW58MHx8fHwxNzU5NjAxNjQyfDA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "calm ocean"
     },
     {
       "id": "intervention-breathing-478",
       "description": "Image for 4-7-8 breathing exercise",
-      "imageUrl": "https://picsum.photos/seed/478-breathing/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwZWFjZWZ1bCUyMGxha2V8ZW58MHx8fHwxNzU5NjAxNjQyfDA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "peaceful lake"
     },
     {
       "id": "intervention-breathing-diaphragmatic",
       "description": "Image for diaphragmatic breathing exercise",
-      "imageUrl": "https://picsum.photos/seed/diaphragmatic-breathing/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1544991206-53905593a1a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnZW50bGUlMjB3YXZlc3xlbnwwfHx8fDE3NTk2MDE2NDJ8MA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "gentle waves"
     },
     {
       "id": "intervention-breathing-alternate-nostril",
       "description": "Image for alternate nostril breathing exercise",
-      "imageUrl": "https://picsum.photos/seed/alternate-nostril-breathing/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1540270412844-486a93823522?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYWxhbmNlZCUyMHN0b25lc3xlbnwwfHx8fDE3NTk2MDE2NDJ8MA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "balanced stones"
     },
     {
       "id": "intervention-mindfulness-body-scan",
       "description": "Image for body scan meditation",
-      "imageUrl": "https://picsum.photos/seed/body-scan/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1448375240586-882707db888b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cmFucXVpbCUyMGZvcmVzdHxlbnwwfHx8fDE3NTk2MDE2NDJ8MA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "tranquil forest"
     },
     {
       "id": "intervention-mindfulness-observation",
       "description": "Image for mindful observation exercise",
-      "imageUrl": "https://picsum.photos/seed/mindful-observation/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1568283661223-385292449994?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXRhaWxlZCUyMGxlYWZ8ZW58MHx8fHwxNzU5NjAxNjQzfDA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "detailed leaf"
     },
     {
       "id": "intervention-mindfulness-kindness",
       "description": "Image for loving-kindness meditation",
-      "imageUrl": "https://picsum.photos/seed/loving-kindness/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3YXJtJTIwc3VucmlzZXxlbnwwfHx8fDE3NTk2MDE2NDN8MA&ixlibrb-4.1.0&q=80&w=600",
       "imageHint": "warm sunrise"
     },
     {
       "id": "intervention-mindfulness-walking",
       "description": "Image for mindful walking meditation",
-      "imageUrl": "https://picsum.photos/seed/mindful-walking/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmb3Jlc3QlMjBwYXRofGVufDB8fHx8MTc1OTYwMTY0M3ww&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "forest path"
     },
     {
       "id": "intervention-positive-psychology-gratitude",
       "description": "Image for gratitude journal exercise",
-      "imageUrl": "https://picsum.photos/seed/gratitude-journal/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1531685250784-7569952593d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdW5yaXNlJTIwam91cm5hbHxlbnwwfHx8fDE3NTk2MDE2NDN8MA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "sunrise journal"
     },
     {
       "id": "intervention-positive-psychology-three-things",
       "description": "Image for three good things exercise",
-      "imageUrl": "https://picsum.photos/seed/three-good-things/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMG1vbWVudHN8ZW58MHx8fHwxNzU5NjAxNjQzfDA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "happy moments"
     },
     {
       "id": "intervention-positive-psychology-best-self",
       "description": "Image for best possible self exercise",
-      "imageUrl": "https://picsum.photos/seed/best-possible-self/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1524956381014-b454e8316335?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtb3VudGFpbiUyMHBlYWt8ZW58MHx8fHwxNzU5NjAxNjQ0fDA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "mountain peak"
     },
     {
       "id": "intervention-grounding-54321",
       "description": "Image for 5-4-3-2-1 grounding technique",
-      "imageUrl": "https://picsum.photos/seed/54321-technique/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1597843425399-6938a1656d47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzZW5zb3J5JTIwZ2FyZGVufGVufDB8fHx8MTc1OTYwMTY0NHww&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "sensory garden"
     },
     {
       "id": "intervention-grounding-chair",
       "description": "Image for chair grounding technique",
-      "imageUrl": "https://picsum.photos/seed/chair-grounding/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1506439773649-6e0b8cfc22a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdGFibGUlMjBjaGFpcnxlbnwwfHx8fDE3NTk2MDE2NDR8MA&ixlib=rb-4.1.0&q=80&w=600",
       "imageHint": "stable chair"
     }
   ]
