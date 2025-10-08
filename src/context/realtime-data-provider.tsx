@@ -58,7 +58,7 @@ interface RealtimeDataContextType {
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
-const HISTORY_LENGTH = 30; // Keep the last 30 data points (e.g., 2.5 minutes of data)
+const HISTORY_LENGTH = 30; // Keep the last 30 data points (e.g., 15 minutes of data at 30s interval)
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
@@ -71,7 +71,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     setAnalysisState(data);
 
     if (data && data.emotions && data.emotions.length > 0) {
-      const getScore = (label: EmotionLabel) => data.emotions.find(e => e.label === label)?.score || 0;
+      const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score || 0;
       
       const primaryEmotion = [...data.emotions].sort((a, b) => b.score - a.score)[0];
       const stressScore = getScore("Stress");
@@ -134,7 +134,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     }
     
     const primaryEmotion = [...analysis.emotions].sort((a, b) => b.score - a.score)[0];
-    const getScore = (label: EmotionLabel) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
+    const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
 
     const stress = getScore("Stress") ?? null;
     const focus = getScore("Focus") ?? null;
