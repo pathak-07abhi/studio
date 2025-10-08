@@ -19,6 +19,9 @@ import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import WaveSurfer from "wavesurfer.js";
+import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
+
 
 type Message = {
   id: string;
@@ -42,6 +45,9 @@ export default function Chatbot() {
   const recordedChunksRef = useRef<Blob[]>([]);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
+  
+  const waveformContainerRef = useRef<HTMLDivElement>(null);
+  const wavesurferRef = useRef<WaveSurfer | null>(null);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -57,6 +63,35 @@ export default function Chatbot() {
       previewVideoRef.current.srcObject = mediaStreamRef.current;
     }
   }, [isRecording]);
+  
+  const setupWaveform = (stream: MediaStream) => {
+    if (waveformContainerRef.current) {
+      if (wavesurferRef.current) {
+        wavesurferRef.current.destroy();
+      }
+      wavesurferRef.current = WaveSurfer.create({
+        container: waveformContainerRef.current,
+        waveColor: 'hsl(var(--primary))',
+        progressColor: 'hsl(var(--primary))',
+        barWidth: 2,
+        barGap: 1,
+        barRadius: 2,
+        height: 40,
+        cursorWidth: 0,
+        interact: false,
+      });
+  
+      const record = wavesurferRef.current.registerPlugin(RecordPlugin.create({ scrollingWaveform: true, audioBitsPerSecond: 128000 }));
+      record.startRecording({ stream });
+    }
+  };
+  
+  const destroyWaveform = () => {
+    if (wavesurferRef.current) {
+      wavesurferRef.current.destroy();
+      wavesurferRef.current = null;
+    }
+  };
 
   const stopMediaStream = () => {
     if (mediaStreamRef.current) {
@@ -73,14 +108,22 @@ export default function Chatbot() {
     let videoDataUri: string | undefined;
     let audioUrl: string | undefined;
     let videoUrl: string | undefined;
+    
+    const currentRecordingType = isRecording;
 
-    if (recordedChunksRef.current.length > 0 && isRecording) {
-      const mimeType = isRecording === 'video' ? 'video/webm' : 'audio/webm';
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+    }
+    stopMediaStream();
+    destroyWaveform();
+
+    if (recordedChunksRef.current.length > 0 && currentRecordingType) {
+      const mimeType = currentRecordingType === 'video' ? 'video/webm' : 'audio/webm';
       const blob = new Blob(recordedChunksRef.current, { type: mimeType });
       const dataUri = await blobToDataUrl(blob);
       const objectUrl = URL.createObjectURL(blob);
 
-      if (isRecording === 'video') {
+      if (currentRecordingType === 'video') {
         videoDataUri = dataUri;
         videoUrl = objectUrl;
       } else {
@@ -163,6 +206,10 @@ export default function Chatbot() {
       
       mediaRecorderRef.current.start();
       toast({ title: `${type === 'video' ? 'Video' : 'Audio'} recording started` });
+      
+      if (type === 'audio') {
+        setupWaveform(stream);
+      }
 
     } catch (err) {
       console.error("Error accessing media devices:", err);
@@ -178,6 +225,7 @@ export default function Chatbot() {
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
       stopMediaStream();
+      destroyWaveform();
       toast({ title: "Recording stopped", description: "Your message is ready to send." });
       // Keep isRecording state until message is sent to show preview
     }
@@ -278,6 +326,9 @@ export default function Chatbot() {
                             muted 
                             className="h-10 w-16 rounded border bg-black object-cover" 
                         />
+                    )}
+                    {isRecording === 'audio' && (
+                       <div ref={waveformContainerRef} className="w-24 h-10"/>
                     )}
                 </div>
             )}
