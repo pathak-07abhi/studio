@@ -30,7 +30,6 @@ export default function MonitorPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
 
   const stopMediaStream = useCallback(() => {
@@ -51,9 +50,10 @@ export default function MonitorPage() {
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
-      // Mute audio by default
+      // Mute audio and disable video by default, user has to enable them
       stream.getAudioTracks().forEach(track => track.enabled = false);
-      setIsCameraOn(true);
+      stream.getVideoTracks().forEach(track => track.enabled = false);
+      setIsCameraOn(false);
       setIsMicOn(false);
     } catch (error) {
       console.error('Error accessing camera/mic:', error);
@@ -70,12 +70,9 @@ export default function MonitorPage() {
     getCameraPermission();
     return () => {
         stopMediaStream();
-        if (analysisIntervalRef.current) {
-            clearInterval(analysisIntervalRef.current);
-        }
     };
   }, [getCameraPermission, stopMediaStream]);
-
+  
   const performAnalysis = useCallback(() => {
     if (!mediaStreamRef.current || (!isCameraOn && !isMicOn)) {
       setAnalysis(null);
@@ -142,19 +139,28 @@ export default function MonitorPage() {
   }, [isCameraOn, isMicOn, setAnalysis, isLoading, toast]);
 
 
+  useEffect(() => {
+    let analysisInterval: NodeJS.Timeout | null = null;
+    if (isMonitoring) {
+        performAnalysis(); // Perform initial analysis
+        analysisInterval = setInterval(performAnalysis, ANALYSIS_INTERVAL);
+    }
+    
+    return () => {
+        if (analysisInterval) {
+            clearInterval(analysisInterval);
+        }
+    }
+  }, [isMonitoring, performAnalysis]);
+
+
   const startMonitoring = () => {
     setIsMonitoring(true);
-    performAnalysis();
-    analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
   };
 
   const stopMonitoring = () => {
     setIsMonitoring(false);
     setIsLoading(false);
-    if (analysisIntervalRef.current) {
-        clearInterval(analysisIntervalRef.current);
-        analysisIntervalRef.current = null;
-    }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
         mediaRecorderRef.current.stop();
     }
@@ -165,11 +171,16 @@ export default function MonitorPage() {
     if (!mediaStreamRef.current) return;
     const tracks = mediaStreamRef.current.getVideoTracks();
     if (tracks.length > 0) {
-        tracks.forEach(track => track.enabled = !isCameraOn);
-        setIsCameraOn(!isCameraOn);
-    }
-    if (!isCameraOn && isMonitoring && !isMicOn) {
-      stopMonitoring();
+        const nextState = !isCameraOn;
+        tracks.forEach(track => track.enabled = nextState);
+        setIsCameraOn(nextState);
+        if (nextState && !isMicOn) {
+            // When turning video on, if mic is off, ensure audio track is disabled
+            mediaStreamRef.current?.getAudioTracks().forEach(track => track.enabled = false);
+        }
+        if (!nextState && !isMicOn && isMonitoring) {
+            stopMonitoring();
+        }
     }
   };
 
@@ -177,11 +188,12 @@ export default function MonitorPage() {
     if (!mediaStreamRef.current) return;
     const tracks = mediaStreamRef.current.getAudioTracks();
     if (tracks.length > 0) {
-        tracks.forEach(track => track.enabled = !isMicOn);
-        setIsMicOn(!isMicOn);
-    }
-     if (!isMicOn && isMonitoring && !isCameraOn) {
-      stopMonitoring();
+        const nextState = !isMicOn;
+        tracks.forEach(track => track.enabled = nextState);
+        setIsMicOn(nextState);
+        if (!nextState && !isCameraOn && isMonitoring) {
+            stopMonitoring();
+        }
     }
   };
 
@@ -224,6 +236,14 @@ export default function MonitorPage() {
                     </div>
                 )}
                 {isMonitoring && <div className="absolute top-4 left-4"><Badge variant="destructive">MONITORING</Badge></div>}
+                 {!isCameraOn && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-center text-white p-4 rounded-lg bg-black/50">
+                            <VideoOff className="mx-auto h-12 w-12" />
+                            <p className="mt-2">Camera is off</p>
+                        </div>
+                    </div>
+                )}
             </div>
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
               <Button size="lg" variant={isMonitoring ? "destructive" : "default"} onClick={isMonitoring ? stopMonitoring : startMonitoring} disabled={!isMediaEnabled}>
