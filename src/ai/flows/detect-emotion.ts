@@ -43,6 +43,29 @@ export async function detectEmotion(
   return detectEmotionFlow(input);
 }
 
+const prompt = ai.definePrompt({
+  name: 'detectEmotionPrompt',
+  input: {schema: DetectEmotionInputSchema},
+  output: {schema: DetectEmotionOutputSchema},
+  prompt: `You are an expert AI trained to analyze human emotions from multimodal inputs. Your task is to detect the user's emotional state based on the provided video and audio.
+
+Analyze the user's facial expression, body language from the video, and their tone of voice from the audio.
+
+{{#if videoDataUri}}
+Video input: {{media url=videoDataUri}}
+{{/if}}
+{{#if audioDataUri}}
+Audio input: {{media url=audioDataUri}}
+{{/if}}
+
+Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). Include at least "Calm", "Focus", and "Anxiety". You can include other emotions if they are prominent.
+
+Also, provide an overall confidence score for your entire prediction.
+
+Return the result as a JSON object matching the output schema.
+  `,
+});
+
 const detectEmotionFlow = ai.defineFlow(
   {
     name: 'detectEmotionFlow',
@@ -50,29 +73,10 @@ const detectEmotionFlow = ai.defineFlow(
     outputSchema: DetectEmotionOutputSchema,
   },
   async (input) => {
-    // This is a mock implementation.
-    // In a real scenario, this flow would process the video/audio data
-    // and use a machine learning model to detect emotions.
-    
-    // For now, we return a static, mock response to simulate the analysis.
-    // This allows the frontend to be built and tested independently.
-
-    // TODO: Replace with actual model inference call using the provided plan.
-    // const modelResponse = await callMyMultimodalModel(input.videoDataUri, input.audioDataUri);
-    // return transformModelResponseToOutput(modelResponse);
-
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network latency
-
-    const mockEmotions = [
-      { label: 'Calm', score: Math.round(Math.random() * 20 + 60) }, // 60-80
-      { label: 'Focus', score: Math.round(Math.random() * 20 + 70) }, // 70-90
-      { label: 'Anxiety', score: Math.round(Math.random() * 15 + 5) }, // 5-20
-      { label: 'Joy', score: Math.round(Math.random() * 10) },         // 0-10
-    ];
-
-    return {
-      emotions: mockEmotions.sort((a,b) => b.score - a.score),
-      overallConfidence: 92.5 + Math.random() * 2 - 1, // 91.5 - 93.5
-    };
+    const { output } = await prompt(input);
+    if (!output) {
+      throw new Error("Unable to get a response from the model.");
+    }
+    return output;
   }
 );
