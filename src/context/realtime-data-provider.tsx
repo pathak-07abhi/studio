@@ -1,10 +1,9 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef, useEffect } from 'react';
+import { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
-import { simulationData } from '@/lib/simulation-data';
 
 type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress";
 
@@ -55,15 +54,11 @@ interface RealtimeDataContextType {
   recommendations: string[];
   recommendedInterventions: Intervention[];
   setRecommendedInterventions: (recs: string[], emotionalState: string) => void;
-  isSimulating: boolean;
-  startSimulation: () => void;
-  stopSimulation: () => void;
 }
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
 const HISTORY_LENGTH = 30; // Keep the last 30 data points
-const SIMULATION_INTERVAL = 5000; // 5 seconds
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
@@ -71,10 +66,6 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
-  
-  const [isSimulating, setIsSimulating] = useState(false);
-  const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const simulationIndexRef = useRef(0);
 
   const setRecommendedInterventions = useCallback((recs: string[], emotionalState: string) => {
     setRecommendations(recs);
@@ -139,37 +130,11 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
           }, ...prev].slice(0, 15);
       });
 
+    } else if (data === null) {
+      // Clear history when monitoring stops
+      setHistory([]);
+      setSessionLog([]);
     }
-  }, []);
-
-  const runSimulationStep = useCallback(() => {
-    const nextData = simulationData[simulationIndexRef.current];
-    setAnalysis(nextData);
-    simulationIndexRef.current = (simulationIndexRef.current + 1) % simulationData.length;
-  }, [setAnalysis]);
-
-  const startSimulation = useCallback(() => {
-    if (isSimulating) return;
-    setIsSimulating(true);
-    runSimulationStep(); // Run immediately
-    simulationIntervalRef.current = setInterval(runSimulationStep, SIMULATION_INTERVAL);
-  }, [isSimulating, runSimulationStep]);
-
-  const stopSimulation = useCallback(() => {
-    setIsSimulating(false);
-    if (simulationIntervalRef.current) {
-      clearInterval(simulationIntervalRef.current);
-      simulationIntervalRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    // Cleanup on unmount
-    return () => {
-      if (simulationIntervalRef.current) {
-        clearInterval(simulationIntervalRef.current);
-      }
-    };
   }, []);
 
   const latestMetrics = useMemo((): Metrics => {
@@ -229,9 +194,6 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     recommendations,
     recommendedInterventions,
     setRecommendedInterventions,
-    isSimulating,
-    startSimulation,
-    stopSimulation,
   };
 
   return (
