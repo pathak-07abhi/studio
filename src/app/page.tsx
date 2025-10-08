@@ -19,7 +19,6 @@ export default function RootPage() {
           fill
           className="object-cover"
           data-ai-hint={bgImage.imageHint}
-          priority
         />
       )}
       <div className="absolute inset-0 bg-background/90 backdrop-blur-md" />
