@@ -39,7 +39,9 @@ export default function SidebarContent() {
   return (
     <>
       <SidebarHeader>
-        <Logo />
+        <Link href="/">
+          <Logo />
+        </Link>
       </SidebarHeader>
 
       <div className="p-2">

@@ -32,7 +32,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-      <Link href="/dashboard" className="mr-6 hidden md:flex">
+      <Link href="/" className="mr-6 hidden md:flex">
         <Logo />
       </Link>
       
@@ -46,7 +46,7 @@ export default function Header() {
         <SheetContent side="left">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <nav className="grid gap-6 text-lg font-medium">
-                <Link href="/dashboard" className="flex items-center gap-2 text-lg font-semibold">
+                <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
                     <Logo />
                 </Link>
                 {navItems.map((item) => (
@@ -68,7 +68,9 @@ export default function Header() {
       </Sheet>
 
       <div className="md:hidden">
-        <Logo />
+        <Link href="/">
+          <Logo />
+        </Link>
       </div>
       
       <nav className="hidden items-center gap-6 text-sm font-medium md:flex">

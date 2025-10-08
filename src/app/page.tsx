@@ -47,7 +47,9 @@ export default function RootPage() {
 
       <header className="relative z-10 animate-fade-in-down p-4 sm:p-6">
         <div className="container mx-auto flex items-center justify-between">
-          <Logo />
+          <Link href="/">
+            <Logo />
+          </Link>
           <nav className="hidden items-center gap-6 text-sm md:flex">
             <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">Dashboard</Link>
             <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground">Monitor</Link>
