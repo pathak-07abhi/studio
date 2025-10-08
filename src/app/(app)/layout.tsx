@@ -37,8 +37,10 @@ export default function AppLayout({
           {children}
         </main>
         
-        <footer className="pb-4 text-center text-sm text-muted-foreground">
-          All rights reserved to Abhishesh Pathak
+        <footer className="pb-4 text-center text-sm">
+          <p className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+            Copyright 2025 © Abhishesh Pathak.ks All Right Reserved.
+          </p>
         </footer>
         
         <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col gap-4">
