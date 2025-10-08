@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PauseCircle, PlayCircle, Mic, Video, VideoOff, MicOff, Download, Loader2 } from "lucide-react";
@@ -431,5 +431,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
