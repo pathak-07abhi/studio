@@ -11,18 +11,21 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Bot, Send, Loader2, User } from "lucide-react";
+import { Bot, Send, Loader2, User, Mic, Video, StopCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { chatWithTars } from "@/ai/flows/chat-with-tars";
+import { chatWithTars, ChatWithTarsInput } from "@/ai/flows/chat-with-tars";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 type Message = {
   id: string;
   sender: "user" | "tars";
   text: string;
+  videoUrl?: string;
+  audioUrl?: string;
 };
 
 export default function Chatbot() {
@@ -32,6 +35,12 @@ export default function Chatbot() {
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+  const { toast } = useToast();
+
+  const [isRecording, setIsRecording] = useState<"audio" | "video" | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -42,21 +51,57 @@ export default function Chatbot() {
     }
   }, [messages]);
 
+  const stopMediaStream = () => {
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+    }
+  };
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if ((!input.trim() && recordedChunksRef.current.length === 0) || isLoading) return;
 
+    let audioDataUri: string | undefined;
+    let videoDataUri: string | undefined;
+    let audioUrl: string | undefined;
+    let videoUrl: string | undefined;
+
+    if (recordedChunksRef.current.length > 0 && isRecording) {
+      const mimeType = isRecording === 'video' ? 'video/webm' : 'audio/webm';
+      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+      const dataUri = await blobToDataUrl(blob);
+      const objectUrl = URL.createObjectURL(blob);
+
+      if (isRecording === 'video') {
+        videoDataUri = dataUri;
+        videoUrl = objectUrl;
+      } else {
+        audioDataUri = dataUri;
+        audioUrl = objectUrl;
+      }
+    }
+    
     const userMessage: Message = {
       id: Date.now().toString(),
       sender: "user",
       text: input,
+      ...(videoUrl && { videoUrl }),
+      ...(audioUrl && { audioUrl }),
     };
     setMessages((prev) => [...prev, userMessage]);
+    
     setInput("");
+    recordedChunksRef.current = [];
+    setIsRecording(null);
     setIsLoading(true);
 
     try {
-      const result = await chatWithTars({ message: input });
+      const payload: ChatWithTarsInput = { message: input };
+      if (videoDataUri) payload.videoDataUri = videoDataUri;
+      if (audioDataUri) payload.audioDataUri = audioDataUri;
+      
+      const result = await chatWithTars(payload);
       const tarsMessage: Message = {
         id: (Date.now() + 1).toString(),
         sender: "tars",
@@ -76,8 +121,68 @@ export default function Chatbot() {
     }
   };
 
+  const blobToDataUrl = (blob: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+  }
+
+  const startRecording = async (type: "audio" | "video") => {
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+    
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: type === 'video', 
+        audio: true 
+      });
+      mediaStreamRef.current = stream;
+      setIsRecording(type);
+      recordedChunksRef.current = [];
+      
+      const mimeType = type === 'video' ? 'video/webm' : 'audio/webm';
+      mediaRecorderRef.current = new MediaRecorder(stream, { mimeType });
+      
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+      
+      mediaRecorderRef.current.start();
+      toast({ title: `${type === 'video' ? 'Video' : 'Audio'} recording started` });
+
+    } catch (err) {
+      console.error("Error accessing media devices:", err);
+      toast({
+        variant: "destructive",
+        title: "Media Access Denied",
+        description: `Please enable ${type} permissions to record.`,
+      });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      stopMediaStream();
+      toast({ title: "Recording stopped", description: "Your message is ready to send." });
+      // Keep isRecording state until message is sent to show preview
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      setIsOpen(open);
+      if (!open && isRecording) {
+        stopRecording();
+      }
+    }}>
       <DialogTrigger asChild>
         <Button
           size="icon"
@@ -118,7 +223,13 @@ export default function Chatbot() {
                       : "bg-primary text-primary-foreground"
                   )}
                 >
-                  <p>{message.text}</p>
+                  {message.text && <p>{message.text}</p>}
+                  {message.videoUrl && (
+                    <video src={message.videoUrl} controls className="mt-2 rounded-md max-w-full" />
+                  )}
+                  {message.audioUrl && (
+                    <audio src={message.audioUrl} controls className="mt-2 w-full" />
+                  )}
                 </div>
                 {message.sender === "user" && (
                    <Avatar className="h-8 w-8">
@@ -148,15 +259,36 @@ export default function Chatbot() {
             )}
           </div>
         </ScrollArea>
-        <DialogFooter className="p-6 pt-2">
+        <DialogFooter className="flex-col items-stretch p-6 pt-2">
+            {isRecording && (
+                <div className="flex items-center gap-2 text-sm text-destructive mb-2">
+                    <StopCircle className="h-4 w-4 animate-pulse" />
+                    <span>Recording {isRecording}...</span>
+                    {isRecording === 'video' && mediaStreamRef.current && (
+                        <video 
+                            srcObject={mediaStreamRef.current} 
+                            autoPlay 
+                            muted 
+                            className="h-10 w-16 rounded border bg-black object-cover" 
+                        />
+                    )}
+                </div>
+            )}
+
           <form onSubmit={handleSendMessage} className="flex w-full gap-2">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask TARS anything..."
+              placeholder={isRecording ? 'Add a comment to your recording...' : 'Ask TARS anything...'}
               disabled={isLoading}
             />
-            <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+            <Button type="button" variant={isRecording === 'audio' ? 'destructive' : 'outline'} size="icon" onClick={() => isRecording ? stopRecording() : startRecording('audio')} disabled={isLoading}>
+                {isRecording === 'audio' ? <StopCircle /> : <Mic />}
+            </Button>
+            <Button type="button" variant={isRecording === 'video' ? 'destructive' : 'outline'} size="icon" onClick={() => isRecording ? stopRecording() : startRecording('video')} disabled={isLoading}>
+                {isRecording === 'video' ? <StopCircle /> : <Video />}
+            </Button>
+            <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !isRecording)}>
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
