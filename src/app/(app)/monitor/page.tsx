@@ -16,10 +16,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import WaveSurfer from "wavesurfer.js";
 import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
+import { detectEmotion } from "@/ai/flows/detect-emotion";
 
+const ANALYSIS_INTERVAL = 60000; // 60 seconds
+const RECORDING_DURATION = 3000; // 3 seconds
 
 export default function MonitorPage() {
-  const { analysis, startMonitoring, stopMonitoring, isMonitoring } = useRealtimeData();
+  const { analysis, setAnalysis, isMonitoring, setIsMonitoring } = useRealtimeData();
   const videoPlaceholder = PlaceHolderImages.find(img => img.id === "video-feed-placeholder");
 
   const [isCameraOn, setIsCameraOn] = useState(true);
@@ -29,89 +32,216 @@ export default function MonitorPage() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const analysisIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
   const waveformContainerRef = useRef<HTMLDivElement>(null);
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const getMediaPermissions = async () => {
-      if (!isCameraOn && !isMicOn) {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach(track => track.stop());
-          mediaStreamRef.current = null;
-        }
-        if (videoRef.current) {
-            videoRef.current.srcObject = null;
-        }
-        if (wavesurferRef.current) {
-          wavesurferRef.current.destroy();
-          wavesurferRef.current = null;
-        }
-        return;
+  const stopMediaStreams = useCallback(() => {
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      mediaStreamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    if (wavesurferRef.current) {
+      wavesurferRef.current.destroy();
+      wavesurferRef.current = null;
+    }
+  }, []);
+
+  const getMediaPermissions = useCallback(async () => {
+    if (!isCameraOn && !isMicOn) {
+      stopMediaStreams();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: isCameraOn,
+        audio: isMicOn,
+      });
+
+      setHasPermissions(true);
+      setPermissionError(null);
+      mediaStreamRef.current = stream;
+
+      if (isCameraOn && videoRef.current) {
+        videoRef.current.srcObject = stream;
+      } else if (videoRef.current) {
+        videoRef.current.srcObject = null;
       }
 
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: isCameraOn,
-          audio: isMicOn,
+      if (isMicOn && waveformContainerRef.current) {
+        if (wavesurferRef.current) {
+          wavesurferRef.current.destroy();
+        }
+        wavesurferRef.current = WaveSurfer.create({
+          container: waveformContainerRef.current,
+          waveColor: 'hsl(var(--primary))',
+          progressColor: 'hsl(var(--primary))',
+          barWidth: 2,
+          barGap: 1,
+          barRadius: 2,
+          height: 24,
+          cursorWidth: 0,
+          interact: false,
         });
+        const record = wavesurferRef.current.registerPlugin(RecordPlugin.create({ scrollingWaveform: true, audioBitsPerSecond: 128000 }));
+        record.startRecording({ stream });
+      } else if (wavesurferRef.current) {
+        wavesurferRef.current.destroy();
+        wavesurferRef.current = null;
+      }
+    } catch (error: any) {
+      console.error('Error accessing media devices:', error);
+      stopMediaStreams();
+      setHasPermissions(false);
+      let message = 'Please enable camera and microphone permissions in your browser settings.';
+      if (error.name === 'NotAllowedError') {
+        message = 'Camera and/or microphone access was denied. Please enable permissions in your browser settings.';
+      } else if (error.name === 'NotFoundError') {
+        message = 'No camera or microphone was found. Please connect a device.';
+      }
+      setPermissionError(message);
+    }
+  }, [isCameraOn, isMicOn, stopMediaStreams]);
 
-        setHasPermissions(true);
-        setPermissionError(null);
-        mediaStreamRef.current = stream;
+  useEffect(() => {
+    getMediaPermissions();
 
-        if (isCameraOn && videoRef.current) {
-          videoRef.current.srcObject = stream;
-        } else if (videoRef.current) {
-            videoRef.current.srcObject = null;
-        }
-        
-        if (isMicOn && waveformContainerRef.current) {
-            if (wavesurferRef.current) {
-                wavesurferRef.current.destroy();
-            }
-            wavesurferRef.current = WaveSurfer.create({
-                container: waveformContainerRef.current,
-                waveColor: 'hsl(var(--primary))',
-                progressColor: 'hsl(var(--primary))',
-                barWidth: 2,
-                barGap: 1,
-                barRadius: 2,
-                height: 24,
-                cursorWidth: 0,
-                interact: false,
-            });
-            const record = wavesurferRef.current.registerPlugin(RecordPlugin.create({ scrollingWaveform: true, audioBitsPerSecond: 128000 }));
-            record.startRecording({ stream });
-        } else if (wavesurferRef.current) {
-            wavesurferRef.current.destroy();
-            wavesurferRef.current = null;
-        }
+    return () => {
+      stopMediaStreams();
+    };
+  }, [getMediaPermissions, stopMediaStreams]);
 
-      } catch (error: any) {
-        console.error('Error accessing media devices:', error);
-        setHasPermissions(false);
-        let message = 'Please enable camera and microphone permissions in your browser settings.';
-        if (error.name === 'NotAllowedError') {
-            message = 'Camera and/or microphone access was denied. Please enable permissions in your browser settings.';
-        } else if (error.name === 'NotFoundError') {
-            message = 'No camera or microphone was found. Please connect a device.';
-        }
-        setPermissionError(message);
+
+  const blobToDataUrl = (blob: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  };
+
+  const performAnalysis = useCallback(async () => {
+    if (!mediaStreamRef.current) {
+      toast({
+        variant: "destructive",
+        title: "Media stream not available",
+        description: "Cannot perform analysis without camera or mic.",
+      });
+      return;
+    }
+    
+    if (mediaRecorderRef.current?.state === 'recording') {
+        return; // Analysis already in progress
+    }
+
+    toast({ title: "Starting analysis...", description: `Recording for ${RECORDING_DURATION/1000} seconds.`});
+
+    const availableTracks = mediaStreamRef.current.getTracks();
+    const mimeType = availableTracks.some(t => t.kind === 'video') ? 'video/webm' : 'audio/webm';
+    
+    mediaRecorderRef.current = new MediaRecorder(mediaStreamRef.current, { mimeType });
+    recordedChunksRef.current = [];
+
+    mediaRecorderRef.current.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        recordedChunksRef.current.push(event.data);
       }
     };
 
-    getMediaPermissions();
-    
-    return () => {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach(track => track.stop());
+    mediaRecorderRef.current.onstop = async () => {
+      if (recordedChunksRef.current.length === 0) {
+        console.log("No data recorded.");
+        return;
+      }
+      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+      const dataUri = await blobToDataUrl(blob);
+
+      const payload: { videoDataUri?: string; audioDataUri?: string } = {};
+      if (mimeType.startsWith('video')) {
+        payload.videoDataUri = dataUri;
+      } else {
+        payload.audioDataUri = dataUri;
+      }
+
+      try {
+        const result = await detectEmotion(payload);
+        setAnalysis(result);
+        toast({
+          title: "Analysis Complete",
+          description: `Primary emotion: ${result.emotions[0]?.label || 'N/A'}`
+        });
+      } catch (error) {
+        console.error("Emotion detection failed:", error);
+        toast({
+          variant: "destructive",
+          title: "Analysis Failed",
+          description: "Could not get a response from the AI. Check console for details.",
+        });
+        // Stop monitoring on repeated errors to prevent spamming.
+        if (isMonitoring) {
+             const errorString = (error as Error).toString();
+             if (errorString.includes("429")) {
+                setIsMonitoring(false);
+                toast({
+                    variant: "destructive",
+                    title: "Rate Limit Exceeded",
+                    description: "Stopping monitoring to prevent further errors. Please wait a moment before restarting.",
+                });
+             }
         }
-        if(wavesurferRef.current) {
-            wavesurferRef.current.destroy();
-        }
+      } finally {
+        recordedChunksRef.current = [];
+      }
+    };
+
+    mediaRecorderRef.current.start();
+    setTimeout(() => {
+      mediaRecorderRef.current?.stop();
+    }, RECORDING_DURATION);
+
+  }, [setAnalysis, toast, isMonitoring, setIsMonitoring]);
+
+  const startMonitoring = () => {
+    if (!isCameraOn && !isMicOn) {
+        toast({ variant: 'destructive', title: 'Cannot Start Monitoring', description: 'Please enable either the camera or microphone.'});
+        return;
     }
-  }, [isCameraOn, isMicOn]);
+    setIsMonitoring(true);
+    toast({ title: 'Monitoring Started', description: 'Real-time analysis is now active.'});
+    performAnalysis(); // Perform initial analysis immediately
+    analysisIntervalRef.current = setInterval(performAnalysis, ANALYSIS_INTERVAL);
+  };
+
+  const stopMonitoring = () => {
+    setIsMonitoring(false);
+    if (analysisIntervalRef.current) {
+      clearInterval(analysisIntervalRef.current);
+      analysisIntervalRef.current = null;
+    }
+    if (mediaRecorderRef.current?.state === 'recording') {
+        mediaRecorderRef.current.stop();
+    }
+    setAnalysis(null);
+    toast({ title: 'Monitoring Stopped' });
+  };
+  
+  // Cleanup interval on unmount
+  useEffect(() => {
+    return () => {
+      if (analysisIntervalRef.current) {
+        clearInterval(analysisIntervalRef.current);
+      }
+    };
+  }, []);
 
   const getProgressColor = (label: string) => {
     const lowerCaseLabel = label.toLowerCase();
@@ -249,3 +379,6 @@ export default function MonitorPage() {
       </div>
     </div>
   );
+}
+
+    

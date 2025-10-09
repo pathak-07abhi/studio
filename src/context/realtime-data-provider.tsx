@@ -1,10 +1,9 @@
 
 "use client";
 
-import { createContext, useContext, useState, ReactNode, useMemo, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
 import type { DetectEmotionOutput } from '@/ai/flows/detect-emotion';
 import { interventions as allInterventions, Intervention } from '@/lib/data';
-import { simulationData } from '@/lib/simulation-data';
 
 type EmotionLabel = "Loneliness" | "Homesickness" | "Depression" | "Anxiety" | "Irritability" | "Mood Swings" | "Emotional Distress" | "Stress";
 
@@ -46,6 +45,7 @@ type SessionLogEntry = {
 
 interface RealtimeDataContextType {
   analysis: DetectEmotionOutput | null;
+  setAnalysis: (analysis: DetectEmotionOutput | null) => void;
   latestMetrics: Metrics;
   history: HistoryPoint[];
   activityFeed: Activity[];
@@ -53,14 +53,12 @@ interface RealtimeDataContextType {
   hasMonitoringData: boolean;
   recommendedInterventions: Intervention[];
   isMonitoring: boolean;
-  startMonitoring: () => void;
-  stopMonitoring: () => void;
+  setIsMonitoring: (isMonitoring: boolean) => void;
 }
 
 const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(undefined);
 
 const HISTORY_LENGTH = 30; // Keep the last 30 data points
-const SIMULATION_INTERVAL = 60000; // 60 seconds
 
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
@@ -69,10 +67,8 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
   
   const [isMonitoring, setIsMonitoring] = useState(false);
-  const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const simulationIndexRef = useRef(0);
 
-  const processAnalysisData = useCallback((data: DetectEmotionOutput | null) => {
+  const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
 
     if (data && data.emotions && data.emotions.length > 0) {
@@ -121,35 +117,11 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       });
 
     } else if (data === null) {
+      // Clear data when monitoring stops
       setHistory([]);
       setSessionLog([]);
     }
   }, []);
-
-  const startMonitoring = useCallback(() => {
-    if (isMonitoring) return;
-    setIsMonitoring(true);
-    simulationIndexRef.current = 0;
-    
-    const runStep = () => {
-      const data = simulationData[simulationIndexRef.current];
-      processAnalysisData(data);
-      simulationIndexRef.current = (simulationIndexRef.current + 1) % simulationData.length;
-    };
-    
-    runStep(); // Initial step
-    simulationIntervalRef.current = setInterval(runStep, SIMULATION_INTERVAL);
-  }, [isMonitoring, processAnalysisData]);
-
-  const stopMonitoring = useCallback(() => {
-    setIsMonitoring(false);
-    if (simulationIntervalRef.current) {
-      clearInterval(simulationIntervalRef.current);
-      simulationIntervalRef.current = null;
-    }
-    processAnalysisData(null);
-  }, [processAnalysisData]);
-
 
   const latestMetrics = useMemo((): Metrics => {
     if (!analysis || !analysis.emotions || analysis.emotions.length === 0) {
@@ -210,6 +182,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
 
   const value = {
     analysis,
+    setAnalysis,
     latestMetrics,
     history,
     activityFeed,
@@ -217,8 +190,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     hasMonitoringData: history.length > 0,
     recommendedInterventions,
     isMonitoring,
-    startMonitoring,
-    stopMonitoring,
+    setIsMonitoring,
   };
 
   return (
@@ -235,3 +207,5 @@ export function useRealtimeData() {
   }
   return context;
 }
+
+    
