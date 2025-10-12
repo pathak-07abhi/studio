@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Bell, LifeBuoy, LogOut, Settings, User, Menu, RadioTower, ShieldAlert, FileText, Video } from "lucide-react";
-import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
@@ -23,6 +22,9 @@ import SupportDialog from "./support-dialog";
 import { useRealtimeData } from "@/context/realtime-data-provider";
 import { formatDistanceToNow } from "date-fns";
 import * as LucideIcons from "lucide-react";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 type IconName = keyof typeof LucideIcons;
 
@@ -46,8 +48,34 @@ const navItems = [
 
 export default function Header() {
   const pathname = usePathname();
-  const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+  const router = useRouter();
+  const auth = useAuth();
+  const { user } = useUser();
+  const { toast } = useToast();
+  
+  const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+  const userAvatar = user?.photoURL || userAvatarPlaceholder?.imageUrl;
+  const astronautName = user?.displayName || 'Cmdr. Eva Rostova';
+
   const { activityFeed } = useRealtimeData();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/login');
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "An error occurred while logging out.",
+      });
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -150,13 +178,13 @@ export default function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-8 w-8">
-                {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={astronaut.name} data-ai-hint={userAvatar.imageHint} />}
-                <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
+                {userAvatar && <AvatarImage src={userAvatar} alt={astronautName} data-ai-hint={userAvatarPlaceholder?.imageHint} />}
+                <AvatarFallback>{astronautName.charAt(0)}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{astronaut.name}</DropdownMenuLabel>
+            <DropdownMenuLabel>{astronautName}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <Link href="/profile" passHref>
                 <DropdownMenuItem>
@@ -172,12 +200,10 @@ export default function Header() {
             </Link>
             <SupportDialog />
             <DropdownMenuSeparator />
-             <Link href="/login" passHref>
-                <DropdownMenuItem>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                </DropdownMenuItem>
-            </Link>
+             <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

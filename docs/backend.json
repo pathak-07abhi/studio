@@ -1,15 +1,11 @@
+
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
       "description": "Represents a user account within the Bitbybit application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user. (Primary Key)"
-        },
         "email": {
           "type": "string",
           "description": "User's email address.",
@@ -33,7 +29,6 @@
         }
       },
       "required": [
-        "id",
         "email",
         "missionId",
         "role",
@@ -42,15 +37,10 @@
       ]
     },
     "Session": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Session",
       "type": "object",
       "description": "Represents a user's session within the Bitbybit application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the session. (Primary Key)"
-        },
         "userId": {
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N Session)"
@@ -71,7 +61,6 @@
         }
       },
       "required": [
-        "id",
         "userId",
         "startTime",
         "status"
@@ -85,44 +74,17 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles.  Access is restricted to the user themselves.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
       },
-      {
-        "path": "/users/{userId}/sessions/{sessionId}",
-        "definition": {
-          "entityName": "Session",
-          "schema": {
-            "$ref": "#/backend/entities/Session"
-          },
-          "description": "Stores session data for each user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "sessionId",
-              "description": "The unique identifier of the session."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. We leverage path-based ownership for user-related data and segregate data with differing access needs into separate collections. The structure avoids hierarchical authorization dependencies to maintain atomic operations and debuggability.\n\n*   **/users/{userId}**: Stores user profiles. Access is restricted to the user themselves. This supports QAPs since only the authenticated user can access their own data.\n*   **/users/{userId}/sessions/{sessionId}**: Stores session data for each user. This continues the path-based ownership and allows users to manage their sessions.  Again, QAPs are supported because the security rules only allow the authenticated user to access their own session data."
+      "description": "Stores user profiles. Access is restricted to the user themselves."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/Session"
+      },
+      "description": "Stores session data for each user."
+    }
   }
 }

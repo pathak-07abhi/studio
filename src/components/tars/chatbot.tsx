@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -15,12 +16,12 @@ import { Bot, Send, Loader2, User, Mic, Video, StopCircle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { chatWithTars, ChatWithTarsInput } from "@/ai/flows/chat-with-tars";
-import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import WaveSurfer from "wavesurfer.js";
 import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
+import { useUser } from "@/firebase";
 
 
 type Message = {
@@ -37,7 +38,11 @@ export default function Chatbot() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+  const { user } = useUser();
+  const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+  const userAvatar = user?.photoURL || userAvatarPlaceholder?.imageUrl;
+  const astronautName = user?.displayName || 'Cmdr. Eva Rostova';
+
   const { toast } = useToast();
 
   const [isRecording, setIsRecording] = useState<"audio" | "video" | null>(null);
@@ -288,8 +293,8 @@ export default function Chatbot() {
                 </div>
                 {message.sender === "user" && (
                    <Avatar className="h-8 w-8">
-                     {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={astronaut.name} />}
-                     <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
+                     {userAvatar && <AvatarImage src={userAvatar} alt={astronautName} />}
+                     <AvatarFallback>{astronautName.charAt(0)}</AvatarFallback>
                    </Avatar>
                 )}
               </div>

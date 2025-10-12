@@ -1,26 +1,33 @@
 
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Upload, ShieldCheck, Trash2, KeyRound, Camera, Eye, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useUser } from "@/firebase";
 
 export default function ProfilePage() {
-    const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
-    const [avatar, setAvatar] = useState(userAvatarPlaceholder?.imageUrl);
+    const { user } = useUser();
+    const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+    const [avatar, setAvatar] = useState(user?.photoURL || userAvatarPlaceholder?.imageUrl);
     const [avatarHint, setAvatarHint] = useState(userAvatarPlaceholder?.imageHint);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
+
+    useEffect(() => {
+        if (user?.photoURL) {
+            setAvatar(user.photoURL);
+        }
+    }, [user]);
 
     const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -69,6 +76,8 @@ export default function ProfilePage() {
             description: `Your ${type.toLowerCase()} preference has been updated.`,
         });
     }
+    
+    const astronautName = user?.displayName || 'Cmdr. Eva Rostova';
 
     return (
         <div className="space-y-8">
@@ -91,8 +100,8 @@ export default function ProfilePage() {
                                 <DropdownMenuTrigger asChild>
                                     <div className="relative group cursor-pointer">
                                         <Avatar className="h-24 w-24">
-                                            {avatar && <AvatarImage src={avatar} alt={astronaut.name} data-ai-hint={avatarHint} />}
-                                            <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
+                                            {avatar && <AvatarImage src={avatar} alt={astronautName} data-ai-hint={avatarHint} />}
+                                            <AvatarFallback>{astronautName.charAt(0)}</AvatarFallback>
                                         </Avatar>
                                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
                                             <div className="text-center text-white">
@@ -118,12 +127,12 @@ export default function ProfilePage() {
                             </DropdownMenu>
                              <DialogContent className="max-w-md p-2">
                                 <DialogHeader>
-                                    <DialogTitle className="p-4">{astronaut.name}</DialogTitle>
+                                    <DialogTitle className="p-4">{astronautName}</DialogTitle>
                                 </DialogHeader>
                                 <div className="relative aspect-square w-full">
                                     <Avatar className="h-full w-full rounded-md">
-                                        {avatar && <AvatarImage src={avatar} alt={astronaut.name} className="object-contain" />}
-                                        <AvatarFallback className="text-5xl rounded-md">{astronaut.name.charAt(0)}</AvatarFallback>
+                                        {avatar && <AvatarImage src={avatar} alt={astronautName} className="object-contain" />}
+                                        <AvatarFallback className="text-5xl rounded-md">{astronautName.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                 </div>
                             </DialogContent>
@@ -141,19 +150,19 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                             <Label htmlFor="name">Full Name</Label>
-                            <Input id="name" defaultValue={astronaut.name} />
+                            <Input id="name" defaultValue={astronautName} />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="email">Email Address</Label>
-                            <Input id="email" type="email" defaultValue={astronaut.email} />
+                            <Input id="email" type="email" defaultValue={user?.email || 'm@example.com'} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="mission-id">Mission ID</Label>
-                            <Input id="mission-id" defaultValue={astronaut.missionId} disabled />
+                            <Input id="mission-id" defaultValue={'HERA-X-24'} disabled />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="role">Role</Label>
-                            <Input id="role" defaultValue={astronaut.role} disabled />
+                            <Input id="role" defaultValue={'Mission Commander'} disabled />
                         </div>
                     </div>
                     <Button onClick={handleSaveChanges}>
@@ -204,5 +213,3 @@ export default function ProfilePage() {
             </Card>
         </div>
     );
-
-    
