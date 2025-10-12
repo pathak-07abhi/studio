@@ -157,7 +157,13 @@ export default function Header() {
             <DropdownMenuSeparator />
             {activityFeed.length > 0 ? (
               activityFeed.map((activity) => (
-                <DropdownMenuItem key={activity.id} className="flex items-start gap-3 p-2">
+                <DropdownMenuItem 
+                  key={activity.id} 
+                  className={cn(
+                    "flex items-start gap-3 p-2",
+                    activity.type === 'emergency' && 'notification-emergency'
+                  )}
+                >
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
                         <DynamicIcon name={activity.icon} className="h-4 w-4 text-muted-foreground" />
                     </div>
