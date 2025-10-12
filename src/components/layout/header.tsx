@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -115,10 +116,12 @@ export default function Header() {
                     <span>Profile</span>
                 </DropdownMenuItem>
             </Link>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-            </DropdownMenuItem>
+            <Link href="/profile" passHref>
+              <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+            </Link>
             <SupportDialog />
             <DropdownMenuSeparator />
              <Link href="/login" passHref>
