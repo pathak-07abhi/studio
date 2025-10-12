@@ -23,7 +23,30 @@ export default function EmergencyButton() {
   const { setActivityFeed } = useRealtimeData();
   const { toast } = useToast();
 
+  const playBeep = () => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (!audioContext) return;
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime); // A5 note
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime); // Lower volume
+
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.2); // Beep for 0.2 seconds
+    } catch (error) {
+        console.error("Could not play beep sound:", error);
+    }
+  };
+
   const handleConfirm = () => {
+    playBeep();
+    
     const newAlert = {
       id: Date.now().toString(),
       type: "emergency" as const,
