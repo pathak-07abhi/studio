@@ -5,7 +5,6 @@ import Chatbot from '@/components/tars/chatbot';
 import { RealtimeDataProvider } from '@/context/realtime-data-provider';
 import { SessionTimeoutProvider } from '@/context/session-timeout-provider';
 import EmergencyButton from '@/components/layout/emergency-button';
-import { FirebaseClientProvider } from '@/firebase';
 
 
 export const metadata: Metadata = {
@@ -19,7 +18,6 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <FirebaseClientProvider>
       <RealtimeDataProvider>
         <SessionTimeoutProvider>
           <Header />
@@ -39,6 +37,5 @@ export default function AppLayout({
           </div>
         </SessionTimeoutProvider>
       </RealtimeDataProvider>
-    </FirebaseClientProvider>
   );
 }
