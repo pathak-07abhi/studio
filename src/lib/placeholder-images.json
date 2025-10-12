@@ -3,8 +3,8 @@
     {
       "id": "auth-background",
       "description": "Abstract background for authentication pages",
-      "imageUrl": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1080",
-      "imageHint": "space stars"
+      "imageUrl": "https://images.unsplash.com/photo-1610292237932-940363943f76?q=80&w=1080",
+      "imageHint": "astronaut space"
     },
     {
       "id": "home-background-iss",
@@ -135,7 +135,7 @@
     {
       "id": "feature-habitat",
       "description": "Artist's concept of the International Space Station.",
-      "imageUrl": "https://images.unsplash.com/photo-1614728263952-84ea256ec677?q=80&w=1080",
+      "imageUrl": "https://media.gettyimages.com/id/1146397/photo/this-artists-concept-shows-the-international-space-station-when-its-assembly-sequence-is.jpg?s=612x612&w=0&k=20&c=NCA5czn3jSy9IBsdQc7TLTK_u-ndfL5Ph2RtyaVyQBg=",
       "imageHint": "space station"
     },
     {
