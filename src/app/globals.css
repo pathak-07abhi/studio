@@ -51,7 +51,7 @@ body {
     --secondary: 220 30% 15%;
     --secondary-foreground: 220 20% 90%;
     --muted: 220 30% 15%;
-    --muted-foreground: 220 20% 65%; /* Adjusted for better contrast in dark mode */
+    --muted-foreground: 220 20% 75%; /* Adjusted for better contrast in dark mode */
     --accent: 290 100% 80%;
     --accent-foreground: 220 40% 5%;
     --destructive: 0 80% 60%;

@@ -38,7 +38,7 @@ export default function InterventionsCard() {
                     <DynamicIcon name={item.icon} className="h-6 w-6 text-primary" />
                     <span className="font-semibold">{item.title}</span>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{item.description}</p>
+                <p className="mt-1 text-xs text-muted-foreground line-clamp-2 font-semibold">{item.description}</p>
             </Button>
           </Link>
         ))}

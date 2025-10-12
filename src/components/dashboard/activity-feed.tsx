@@ -39,15 +39,15 @@ export default function ActivityFeed() {
                 </div>
                 <div className="flex-1">
                   <p className="font-medium">{activity.title}</p>
-                  <p className="text-sm text-muted-foreground">{activity.description}</p>
-                  <p className="text-xs text-muted-foreground pt-1">
+                  <p className="text-sm text-muted-foreground font-semibold">{activity.description}</p>
+                  <p className="text-xs text-muted-foreground pt-1 font-semibold">
                     {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                   </p>
                 </div>
               </div>
             ))
           ) : (
-            <div className="text-center text-sm text-muted-foreground pt-4">
+            <div className="text-center text-sm text-muted-foreground pt-4 font-semibold">
               No recent activity.
             </div>
           )}

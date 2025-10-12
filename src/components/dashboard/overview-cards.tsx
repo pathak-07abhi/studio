@@ -81,7 +81,7 @@ export default function OverviewCards() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{item.value}</div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground font-semibold">
               {latestMetrics.timestamp ? 'Just now' : 'No recent analysis'}
             </p>
           </CardContent>

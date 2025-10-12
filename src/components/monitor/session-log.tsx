@@ -62,11 +62,11 @@ export default function SessionLog() {
                                 <div className="flex-1">
                                     <div className="flex justify-between items-center">
                                       <p className="font-medium">Analysis Complete</p>
-                                      <p className="text-xs text-muted-foreground">
+                                      <p className="text-xs text-muted-foreground font-semibold">
                                           {format(new Date(log.timestamp), 'HH:mm:ss')}
                                       </p>
                                     </div>
-                                    <ul className="text-sm text-muted-foreground pt-1 space-y-1">
+                                    <ul className="text-sm text-muted-foreground pt-1 space-y-1 font-semibold">
                                       {log.emotions.map(e => (
                                         <li key={e.label} className="flex justify-between text-xs">
                                           <span>{e.label}:</span>
@@ -78,7 +78,7 @@ export default function SessionLog() {
                             </div>
                             ))
                         ) : (
-                            <div className="text-center text-sm text-muted-foreground pt-10">
+                            <div className="text-center text-sm text-muted-foreground pt-10 font-semibold">
                                 No emotional events logged yet.
                             </div>
                         )}

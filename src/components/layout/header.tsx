@@ -129,8 +129,8 @@ export default function Header() {
             className={cn(
               "transition-colors hover:text-foreground",
               pathname.startsWith(item.href)
-                ? "text-foreground"
-                : "text-muted-foreground"
+                ? "text-foreground font-semibold"
+                : "text-muted-foreground font-semibold"
             )}
           >
             {item.label}
@@ -163,14 +163,14 @@ export default function Header() {
                     </div>
                     <div className="flex-1">
                         <p className="text-sm font-medium leading-tight">{activity.title}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground font-semibold">
                           {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
                         </p>
                     </div>
                 </DropdownMenuItem>
               ))
             ) : (
-              <p className="p-4 text-center text-sm text-muted-foreground">No new notifications</p>
+              <p className="p-4 text-center text-sm text-muted-foreground font-semibold">No new notifications</p>
             )}
           </DropdownMenuContent>
         </DropdownMenu>

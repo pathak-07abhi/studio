@@ -29,7 +29,7 @@ export default function InterventionsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Wellness Hub</h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground font-semibold">
           Tools and exercises to support your mental and physical well-being.
         </p>
       </div>
@@ -41,7 +41,7 @@ export default function InterventionsPage() {
           <section key={category.id}>
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight">{category.title}</h2>
-              <p className="text-muted-foreground">{category.description}</p>
+              <p className="text-muted-foreground font-semibold">{category.description}</p>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {category.sessions.map((session) => {
@@ -73,7 +73,7 @@ export default function InterventionsPage() {
                         {session.notes.map((note, index) => (
                           <li key={index} className="flex items-start gap-2">
                             <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                            <span>{note}</span>
+                            <span className="font-semibold">{note}</span>
                           </li>
                         ))}
                       </ul>

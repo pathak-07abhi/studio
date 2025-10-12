@@ -74,9 +74,9 @@ export default function RootPage() {
               <Logo />
             </Link>
             <nav className="hidden items-center gap-6 text-sm md:flex">
-              <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">Dashboard</Link>
-              <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground">Monitor</Link>
-              <Link href="/interventions" className="text-muted-foreground transition-colors hover:text-foreground">Wellness</Link>
+              <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground font-semibold">Dashboard</Link>
+              <Link href="/monitor" className="text-muted-foreground transition-colors hover:text-foreground font-semibold">Monitor</Link>
+              <Link href="/interventions" className="text-muted-foreground transition-colors hover:text-foreground font-semibold">Wellness</Link>
             </nav>
             <Button asChild variant="outline" className="font-bold border-white/20 bg-transparent transition-all duration-300 hover:scale-105 hover:border-white/50 hover:bg-white/10 hover:backdrop-blur-sm">
               <Link href="/login">Login</Link>
@@ -91,7 +91,7 @@ export default function RootPage() {
               <br />
               <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">for Deep Space Missions</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl">
+            <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl font-semibold">
               Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
             </p>
             <div className="mt-10">
@@ -112,7 +112,7 @@ export default function RootPage() {
           !showScrollHint && "opacity-0 translate-y-4"
         )}>
             <div className="container mx-auto flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
-                <p>Scroll to discover</p>
+                <p className="font-semibold">Scroll to discover</p>
                 <ArrowDown className="h-5 w-5 animate-bounce" />
             </div>
         </footer>
@@ -139,7 +139,7 @@ export default function RootPage() {
             <div className="container mx-auto">
             <div className="mb-12 text-center">
                 <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Explore the Frontier</h2>
-                <p className="mt-4 text-lg text-muted-foreground">Visualizing the journey ahead.</p>
+                <p className="mt-4 text-lg text-muted-foreground font-semibold">Visualizing the journey ahead.</p>
             </div>
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                 {featureImages.map((image, index) => image && (

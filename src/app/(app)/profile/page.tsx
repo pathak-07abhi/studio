@@ -83,7 +83,7 @@ export default function ProfilePage() {
         <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Profile & Settings</h1>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground font-semibold">
                 Manage your account and preferences.
                 </p>
             </div>
@@ -181,14 +181,14 @@ export default function ProfilePage() {
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
                         <div className="mb-2 sm:mb-0">
                             <h3 className="font-medium">Push Notifications</h3>
-                            <p className="text-sm text-muted-foreground">Receive alerts for high stress levels and new recommendations.</p>
+                            <p className="text-sm text-muted-foreground font-semibold">Receive alerts for high stress levels and new recommendations.</p>
                         </div>
                         <Switch defaultChecked onCheckedChange={(checked) => handleSwitchChange('Push Notifications', checked)}/>
                     </div>
                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
                         <div className="mb-2 sm:mb-0">
                             <h3 className="font-medium">Data Retention</h3>
-                            <p className="text-sm text-muted-foreground">Automatically delete local data older than 30 days.</p>
+                            <p className="text-sm text-muted-foreground font-semibold">Automatically delete local data older than 30 days.</p>
                         </div>
                         <Switch onCheckedChange={(checked) => handleSwitchChange('Data Retention', checked)} />
                     </div>
