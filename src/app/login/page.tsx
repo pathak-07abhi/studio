@@ -59,7 +59,9 @@ export default function LoginPage() {
     <AuthLayout>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <CardTitle className="text-2xl bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+            Welcome Back
+          </CardTitle>
           <CardDescription>
             Enter your credentials to access your mission dashboard.
           </CardDescription>
