@@ -11,11 +11,12 @@ type IconName = keyof typeof LucideIcons;
 
 const iconMap: { [key: string]: IconName } = {
   Happy: "Smile",
-  Peaceful: "Wind",
+  Sad: "Frown",
+  Angry: "Angry",
   Fear: "ShieldAlert",
   Surprise: "Sparkles",
-  Sad: "Frown",
-  Anger: "Angry",
+  Disgust: "Frown",
+  Neutral: "Meh",
   Stress: "BrainCircuit",
   Fatigue: "Battery",
   Focus: "Target",

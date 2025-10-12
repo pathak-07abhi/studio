@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const EmotionScoreSchema = z.object({
-  label: z.enum(["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"]).describe('The emotion label.'),
+  label: z.enum(["Happy", "Sad", "Angry", "Fear", "Surprise", "Disgust", "Neutral", "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress"]).describe('The emotion label.'),
   score: z.number().min(0).max(100).describe('The confidence score for the emotion, from 0 to 100.'),
 });
 
@@ -63,7 +63,9 @@ Analyze the user's facial expressions, body language, vocal tone, and speech pat
   Audio: {{media url=audioDataUri}}
 {{/if}}
 
-Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The primary emotions to focus on are: "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", and "Emotional Distress".
+Based on your analysis, provide a list of detected emotions with their corresponding confidence scores (from 0 to 100). The emotions to analyze for are:
+- Universal Facial Expressions: "Happy", "Sad", "Angry", "Fear", "Surprise", "Disgust", "Neutral".
+- Complex Psychological States: "Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress".
 
 Finally, provide an overall confidence score for your entire prediction, reflecting how certain you are about the combined analysis.
 
