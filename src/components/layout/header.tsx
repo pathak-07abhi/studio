@@ -25,6 +25,7 @@ import * as LucideIcons from "lucide-react";
 import { useAuth, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import { ThemeToggle } from "../theme-toggle";
 
 type IconName = keyof typeof LucideIcons;
 
@@ -199,6 +200,10 @@ export default function Header() {
               </DropdownMenuItem>
             </Link>
             <SupportDialog />
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <ThemeToggle />
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
              <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
