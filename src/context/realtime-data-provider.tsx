@@ -28,9 +28,9 @@ type HistoryPoint = {
   timestamp: number;
 };
 
-type Activity = {
+export type Activity = {
   id: string;
-  type: 'alert' | 'intervention' | 'log';
+  type: 'alert' | 'intervention' | 'log' | 'emergency';
   title: string;
   description: string;
   timestamp: number;
@@ -49,6 +49,7 @@ interface RealtimeDataContextType {
   latestMetrics: Metrics;
   history: HistoryPoint[];
   activityFeed: Activity[];
+  setActivityFeed: React.Dispatch<React.SetStateAction<Activity[]>>;
   sessionLog: SessionLogEntry[];
   hasMonitoringData: boolean;
   recommendedInterventions: Intervention[];
@@ -186,6 +187,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     latestMetrics,
     history,
     activityFeed,
+    setActivityFeed,
     sessionLog,
     hasMonitoringData: history.length > 0,
     recommendedInterventions,
@@ -207,5 +209,3 @@ export function useRealtimeData() {
   }
   return context;
 }
-
-    
