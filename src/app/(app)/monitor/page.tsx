@@ -18,7 +18,7 @@ import WaveSurfer from "wavesurfer.js";
 import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
 import { detectEmotion } from "@/ai/flows/detect-emotion";
 
-const ANALYSIS_INTERVAL = 60000; // 60 seconds
+const ANALYSIS_INTERVAL = 30000; // 30 seconds
 const RECORDING_DURATION = 3000; // 3 seconds
 
 export default function MonitorPage() {
@@ -381,5 +381,6 @@ export default function MonitorPage() {
   );
 }
 
+    
     
     
