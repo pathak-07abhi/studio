@@ -18,6 +18,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
+import SupportDialog from "./support-dialog";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -118,10 +119,7 @@ export default function Header() {
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <LifeBuoy className="mr-2 h-4 w-4" />
-              <span>Support</span>
-            </DropdownMenuItem>
+            <SupportDialog />
             <DropdownMenuSeparator />
              <Link href="/login" passHref>
                 <DropdownMenuItem>
