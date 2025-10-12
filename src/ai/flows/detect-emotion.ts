@@ -33,8 +33,9 @@ const DetectEmotionInputSchema = z.object({
 export type DetectEmotionInput = z.infer<typeof DetectEmotionInputSchema>;
 
 const DetectEmotionOutputSchema = z.object({
-  emotions: z.array(EmotionScoreSchema).describe('An array of detected emotions and their scores.'),
-  overallConfidence: z.number().min(0).max(100).describe('The overall confidence of the model in its predictions.'),
+  isFaceDetected: z.boolean().describe('Whether a human face was detected in the video input.'),
+  emotions: z.array(EmotionScoreSchema).describe('An array of detected emotions and their scores. This should be empty if no face is detected.'),
+  overallConfidence: z.number().min(0).max(100).describe('The overall confidence of the model in its predictions. This should be 0 if no face is detected.'),
 });
 export type DetectEmotionOutput = z.infer<typeof DetectEmotionOutputSchema>;
 
@@ -49,6 +50,10 @@ const prompt = ai.definePrompt({
   input: {schema: DetectEmotionInputSchema},
   output: {schema: DetectEmotionOutputSchema},
   prompt: `You are an expert AI psychologist trained in multi-modal emotion analysis. Your task is to detect the user's emotional state with high accuracy based on the provided video and audio inputs.
+
+First, determine if a human face is present in the video.
+- If no human face is detected, set 'isFaceDetected' to false, return an empty 'emotions' array, and set 'overallConfidence' to 0.
+- If a human face is detected, set 'isFaceDetected' to true and proceed with the analysis.
 
 Analyze the user's facial expressions, body language, vocal tone, and speech patterns from the following media.
 {{#if videoDataUri}}

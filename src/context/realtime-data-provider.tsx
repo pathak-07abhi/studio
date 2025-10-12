@@ -72,7 +72,7 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const setAnalysis = useCallback((data: DetectEmotionOutput | null) => {
     setAnalysisState(data);
 
-    if (data && data.emotions && data.emotions.length > 0) {
+    if (data && data.isFaceDetected && data.emotions && data.emotions.length > 0) {
       const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score || 0;
       
       const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress", "Stress"];
@@ -118,14 +118,14 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
       });
 
     } else if (data === null) {
-      // Clear data when monitoring stops
+      // Clear data when monitoring stops or if no face is detected
       setHistory([]);
       setSessionLog([]);
     }
   }, []);
 
   const latestMetrics = useMemo((): Metrics => {
-    if (!analysis || !analysis.emotions || analysis.emotions.length === 0) {
+    if (!analysis || !analysis.isFaceDetected || !analysis.emotions || analysis.emotions.length === 0) {
       return { primaryEmotion: null, stress: null, focus: null, mood: null, wellBeing: null, timestamp: null };
     }
     

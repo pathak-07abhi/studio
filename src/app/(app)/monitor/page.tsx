@@ -174,6 +174,15 @@ export default function MonitorPage() {
 
       try {
         const result = await detectEmotion(payload);
+        if (!result.isFaceDetected) {
+            toast({
+              title: "Analysis Skipped",
+              description: "No human face was detected in the video feed.",
+            });
+            // Optionally clear previous analysis
+            setAnalysis(null);
+            return;
+        }
         setAnalysis(result);
         toast({
           title: "Analysis Complete",
@@ -380,7 +389,3 @@ export default function MonitorPage() {
     </div>
   );
 }
-
-    
-    
-    
