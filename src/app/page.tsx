@@ -89,7 +89,7 @@ export default function RootPage() {
             <h1 className="text-4xl font-bold tracking-tighter sm:text-7xl [text-shadow:0_2px_10px_hsl(var(--background)/0.5)]">
               AI-Powered Support
               <br />
-              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">for Deep Space Missions</span>
+              <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">for Deep Space Missions</span>
             </h1>
             <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl font-semibold">
               Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
