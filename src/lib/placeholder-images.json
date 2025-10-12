@@ -134,9 +134,9 @@
     },
     {
       "id": "feature-habitat",
-      "description": "A futuristic habitat on a desolate planet, illustrating exploration and colonization.",
-      "imageUrl": "https://images.unsplash.com/photo-1610212570414-e08d1f0356cf?q=80&w=1080",
-      "imageHint": "mars colony"
+      "description": "Artist's concept of the International Space Station.",
+      "imageUrl": "https://images.unsplash.com/photo-1614728263952-84ea256ec677?q=80&w=1080",
+      "imageHint": "space station"
     },
     {
       "id": "feature-nebula",
