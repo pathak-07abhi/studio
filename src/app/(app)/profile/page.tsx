@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,23 @@ import { Upload, ShieldCheck, Trash2, KeyRound } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
-    const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+    const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+    const [avatar, setAvatar] = useState(userAvatarPlaceholder?.imageUrl);
+    const [avatarHint, setAvatarHint] = useState(userAvatarPlaceholder?.imageHint);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
+
+    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setAvatar(reader.result as string);
+                setAvatarHint('new avatar');
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     const handleSaveChanges = () => {
         toast({
@@ -62,10 +78,17 @@ export default function ProfilePage() {
                 <CardContent className="space-y-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <Avatar className="h-20 w-20">
-                            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={astronaut.name} data-ai-hint={userAvatar.imageHint} />}
+                            {avatar && <AvatarImage src={avatar} alt={astronaut.name} data-ai-hint={avatarHint} />}
                             <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <Button variant="outline" onClick={() => toast({ title: 'Feature not available', description: 'Avatar uploads are not implemented.'})}>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleAvatarChange}
+                            className="hidden"
+                            accept="image/*"
+                        />
+                        <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
                             <Upload className="mr-2 h-4 w-4"/> Change Avatar
                         </Button>
                     </div>
