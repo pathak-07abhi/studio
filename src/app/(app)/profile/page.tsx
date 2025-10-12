@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Upload, ShieldCheck, Trash2, KeyRound } from "lucide-react";
+import { Upload, ShieldCheck, Trash2, KeyRound, Camera, Eye, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function ProfilePage() {
     const userAvatarPlaceholder = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
@@ -27,9 +29,16 @@ export default function ProfilePage() {
             reader.onloadend = () => {
                 setAvatar(reader.result as string);
                 setAvatarHint('new avatar');
+                toast({ title: "Avatar ready to be saved." });
             };
             reader.readAsDataURL(file);
         }
+    };
+
+    const handleRemoveAvatar = () => {
+        setAvatar(userAvatarPlaceholder?.imageUrl);
+        setAvatarHint(userAvatarPlaceholder?.imageHint);
+        toast({ title: "Avatar removed."});
     };
 
     const handleSaveChanges = () => {
@@ -77,10 +86,49 @@ export default function ProfilePage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <Avatar className="h-20 w-20">
-                            {avatar && <AvatarImage src={avatar} alt={astronaut.name} data-ai-hint={avatarHint} />}
-                            <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
+                        <Dialog>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <div className="relative group cursor-pointer">
+                                        <Avatar className="h-24 w-24">
+                                            {avatar && <AvatarImage src={avatar} alt={astronaut.name} data-ai-hint={avatarHint} />}
+                                            <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
+                                            <div className="text-center text-white">
+                                                <Camera className="h-6 w-6 mx-auto"/>
+                                                <span className="text-xs font-bold">CHANGE</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DialogTrigger asChild>
+                                        <DropdownMenuItem>
+                                            <Eye className="mr-2 h-4 w-4" /> View Photo
+                                        </DropdownMenuItem>
+                                    </DialogTrigger>
+                                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
+                                        <Upload className="mr-2 h-4 w-4"/> Upload Photo
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleRemoveAvatar} className="text-destructive">
+                                        <X className="mr-2 h-4 w-4" /> Remove Photo
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                             <DialogContent className="max-w-md p-2">
+                                <DialogHeader>
+                                    <DialogTitle className="p-4">{astronaut.name}</DialogTitle>
+                                </DialogHeader>
+                                <div className="relative aspect-square w-full">
+                                    <Avatar className="h-full w-full rounded-md">
+                                        {avatar && <AvatarImage src={avatar} alt={astronaut.name} className="object-contain" />}
+                                        <AvatarFallback className="text-5xl rounded-md">{astronaut.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+
                         <input
                             type="file"
                             ref={fileInputRef}
@@ -88,9 +136,6 @@ export default function ProfilePage() {
                             className="hidden"
                             accept="image/*"
                         />
-                        <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
-                            <Upload className="mr-2 h-4 w-4"/> Change Avatar
-                        </Button>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -159,4 +204,5 @@ export default function ProfilePage() {
             </Card>
         </div>
     );
-}
+
+    
