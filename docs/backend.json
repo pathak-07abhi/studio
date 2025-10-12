@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account within the Bitbybit application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user. (Primary Key)"
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "missionId": {
+          "type": "string",
+          "description": "The mission identifier associated with the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the mission (e.g., astronaut, ground support)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "missionId",
+        "role",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Session": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Session",
+      "type": "object",
+      "description": "Represents a user's session within the Bitbybit application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the session. (Primary Key)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Session)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the session ended.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the session (e.g., active, completed, interrupted)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startTime",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Access is restricted to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/sessions/{sessionId}",
+        "definition": {
+          "entityName": "Session",
+          "schema": {
+            "$ref": "#/backend/entities/Session"
+          },
+          "description": "Stores session data for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier of the session."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability, aligning with the specified principles. We leverage path-based ownership for user-related data and segregate data with differing access needs into separate collections. The structure avoids hierarchical authorization dependencies to maintain atomic operations and debuggability.\n\n*   **/users/{userId}**: Stores user profiles. Access is restricted to the user themselves. This supports QAPs since only the authenticated user can access their own data.\n*   **/users/{userId}/sessions/{sessionId}**: Stores session data for each user. This continues the path-based ownership and allows users to manage their sessions.  Again, QAPs are supported because the security rules only allow the authenticated user to access their own session data."
+  }
+}
