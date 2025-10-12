@@ -13,13 +13,29 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell, LifeBuoy, LogOut, Settings, User, Menu } from "lucide-react";
+import { Bell, LifeBuoy, LogOut, Settings, User, Menu, RadioTower, ShieldAlert, FileText, Video } from "lucide-react";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 import SupportDialog from "./support-dialog";
+import { useRealtimeData } from "@/context/realtime-data-provider";
+import { formatDistanceToNow } from "date-fns";
+import * as LucideIcons from "lucide-react";
+
+type IconName = keyof typeof LucideIcons;
+
+const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucideProps) => {
+    const IconComponent = LucideIcons[name as IconName] as React.FC<LucideIcons.LucideProps>;
+
+    if (!IconComponent) {
+        return <LucideIcons.AlertCircle {...props} />;
+    }
+
+    return <IconComponent {...props} />;
+};
+
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -31,6 +47,7 @@ const navItems = [
 export default function Header() {
   const pathname = usePathname();
   const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+  const { activityFeed } = useRealtimeData();
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -93,10 +110,41 @@ export default function Header() {
       </nav>
       
       <div className="flex flex-1 items-center justify-end gap-2 md:gap-4">
-        <Button variant="ghost" size="icon" className="rounded-full">
-          <Bell className="h-5 w-5" />
-          <span className="sr-only">Toggle notifications</span>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full relative">
+                <Bell className="h-5 w-5" />
+                {activityFeed.length > 0 && (
+                    <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>
+                )}
+                <span className="sr-only">Toggle notifications</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {activityFeed.length > 0 ? (
+              activityFeed.map((activity) => (
+                <DropdownMenuItem key={activity.id} className="flex items-start gap-3 p-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                        <DynamicIcon name={activity.icon} className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1">
+                        <p className="text-sm font-medium leading-tight">{activity.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                        </p>
+                    </div>
+                </DropdownMenuItem>
+              ))
+            ) : (
+              <p className="p-4 text-center text-sm text-muted-foreground">No new notifications</p>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
