@@ -38,6 +38,10 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!auth) {
+      setError("Auth service is not available.");
+      return;
+    }
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast({
@@ -53,6 +57,13 @@ export default function LoginPage() {
         description: err.message,
       });
     }
+  };
+
+  const handleBiometricsLogin = () => {
+    toast({
+      title: "Biometric Login",
+      description: "This feature is not implemented in this demo.",
+    });
   };
 
   return (
@@ -103,7 +114,7 @@ export default function LoginPage() {
             <Button type="submit" className="w-full">
               Login
             </Button>
-            <Button variant="outline" className="w-full" type="button">
+            <Button variant="outline" className="w-full" type="button" onClick={handleBiometricsLogin}>
               Login with Biometrics
             </Button>
           </form>
