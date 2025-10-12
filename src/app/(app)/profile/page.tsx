@@ -1,16 +1,49 @@
+
+"use client";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { astronaut } from "@/lib/data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Upload } from "lucide-react";
+import { Upload, ShieldCheck, Trash2, KeyRound } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
     const userAvatar = PlaceHolderImages.find((img) => img.id === astronaut.avatarId);
+    const { toast } = useToast();
+
+    const handleSaveChanges = () => {
+        toast({
+            title: "Profile Updated",
+            description: "Your personal information has been saved.",
+        });
+    };
+    
+    const handlePasswordChange = () => {
+        toast({
+            title: "Security Action",
+            description: "Password change functionality not implemented in this demo.",
+        });
+    }
+
+    const handleDeleteAccount = () => {
+        toast({
+            title: "Account Deletion",
+            description: "Account deletion functionality not implemented in this demo.",
+            variant: "destructive"
+        });
+    }
+    
+    const handleSwitchChange = (type: string, checked: boolean) => {
+        toast({
+            title: `${type} ${checked ? 'Enabled' : 'Disabled'}`,
+            description: `Your ${type.toLowerCase()} preference has been updated.`,
+        });
+    }
 
     return (
         <div className="space-y-8">
@@ -32,7 +65,9 @@ export default function ProfilePage() {
                             {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={astronaut.name} data-ai-hint={userAvatar.imageHint} />}
                             <AvatarFallback>{astronaut.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <Button variant="outline"><Upload className="mr-2 h-4 w-4"/> Change Avatar</Button>
+                        <Button variant="outline" onClick={() => toast({ title: 'Feature not available', description: 'Avatar uploads are not implemented.'})}>
+                            <Upload className="mr-2 h-4 w-4"/> Change Avatar
+                        </Button>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -53,7 +88,10 @@ export default function ProfilePage() {
                             <Input id="role" defaultValue={astronaut.role} disabled />
                         </div>
                     </div>
-                    <Button>Save Changes</Button>
+                    <Button onClick={handleSaveChanges}>
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Save Changes
+                    </Button>
                 </CardContent>
             </Card>
 
@@ -68,14 +106,14 @@ export default function ProfilePage() {
                             <h3 className="font-medium">Push Notifications</h3>
                             <p className="text-sm text-muted-foreground">Receive alerts for high stress levels and new recommendations.</p>
                         </div>
-                        <Switch defaultChecked />
+                        <Switch defaultChecked onCheckedChange={(checked) => handleSwitchChange('Push Notifications', checked)}/>
                     </div>
                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
                         <div className="mb-2 sm:mb-0">
                             <h3 className="font-medium">Data Retention</h3>
                             <p className="text-sm text-muted-foreground">Automatically delete local data older than 30 days.</p>
                         </div>
-                        <Switch />
+                        <Switch onCheckedChange={(checked) => handleSwitchChange('Data Retention', checked)} />
                     </div>
                 </CardContent>
             </Card>
@@ -86,8 +124,14 @@ export default function ProfilePage() {
                     <CardDescription>Manage your account security settings.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col sm:flex-row gap-2">
-                    <Button variant="outline">Change Password</Button>
-                    <Button variant="destructive">Delete Account</Button>
+                    <Button variant="outline" onClick={handlePasswordChange}>
+                        <KeyRound className="mr-2 h-4 w-4" /> 
+                        Change Password
+                    </Button>
+                    <Button variant="destructive" onClick={handleDeleteAccount}>
+                        <Trash2 className="mr-2 h-4 w-4" /> 
+                        Delete Account
+                    </Button>
                 </CardContent>
             </Card>
         </div>
