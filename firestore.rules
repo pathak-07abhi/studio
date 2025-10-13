@@ -1,87 +1,123 @@
 /**
- * @fileoverview Firestore Security Rules for Bitbybit Application
+ * @file Firebase Security Rules for Bitbybit Application
  *
+ * @description
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data. Each user can only access their own profile and session data.
+ * This ruleset enforces a strict user-ownership model where each user has exclusive access to their profile and associated data (emotional states, interventions, and reports). All data is nested under /users/{userId}, ensuring that access control is determined by the user ID in the path.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /users/{userId}/sessions/{sessionId}: Stores session data for individual users.
+ * - /users/{userId}: Stores user profile data.
+ * - /users/{userId}/emotionalStates/{emotionalStateId}: Stores emotional state data for each user.
+ * - /users/{userId}/interventions/{interventionId}: Stores intervention data for each user.
+ * - /users/{userId}/reports/{reportId}: Stores report data for each user.
  *
  * Key Security Decisions:
- * - User listing is explicitly denied to protect user privacy.
- * - All data is private and accessible only to the authenticated user.
- * - The rules validate the user ID in the path against the authenticated user's ID.
+ * - Users can only access their own data.
+ * - Data validation is minimized to allow for rapid prototyping and flexible data shapes, focusing only on ownership and relational integrity.
+ * - List operations are restricted to the owner of the data.
  *
  * Denormalization for Authorization:
- * - The rules rely on path-based authorization (the `userId` and `sessionId` in the path) to avoid needing to read data from other documents to validate ownership.
+ * The `userId` is implicitly denormalized in the subcollections (emotionalStates, interventions, and reports). This removes the need to fetch user data to authorize operations on these entities.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects user profiles. Only the authenticated user can read and write their own profile.
+     * @description Secure user profiles. Only the owner can read, update, or delete their profile.
      * @path /users/{userId}
-     * @allow (get, update, delete) User with ID 'user123' can read their own profile.
-     * @allow (create) User with ID 'user123' can create their own profile.
-     * @deny (get, update, delete) User with ID 'user456' cannot read the profile of 'user123'.
-     * @deny (create) User with ID 'user456' cannot create a profile for 'user123'.
+     * @allow (create) User with UID 'user_abc' can create their profile if request.auth.uid == 'user_abc' and request.resource.data.id == 'user_abc'.
+     * @allow (get, update, delete) User with UID 'user_abc' can read, update or delete their profile if request.auth.uid == 'user_abc'.
+     * @deny (create) User with UID 'user_xyz' cannot create profile for 'user_abc' (mismatched UID).
+     * @deny (get, update, delete) User with UID 'user_xyz' cannot read, update, or delete profile for 'user_abc' (not the owner).
      * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
-      // Helper function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Helper function to check if the user is the owner of the document
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      // Helper function to check if the user is the existing owner of the document
       function isExistingOwner(userId) {
-        return request.auth.uid == userId && resource.data != null;
+        return isOwner(userId) && resource != null;
       }
 
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isExistingOwner(userId);
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false; // No listing of user profiles.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects user session data. Only the authenticated user can read and write their own session data.
-     * @path /users/{userId}/sessions/{sessionId}
-     * @allow (get, update, delete) User with ID 'user123' can read their own session 'session456'.
-     * @allow (create) User with ID 'user123' can create a new session 'session789'.
-     * @deny (get, update, delete) User with ID 'user456' cannot read session 'session456' owned by 'user123'.
-     * @deny (create) User with ID 'user456' cannot create a session for user 'user123'.
-     * @principle Enforces document ownership for all operations on user sessions.
+     * @description Secure emotional state data for each user. Only the owner can create, read, update, or delete their emotional states.
+     * @path /users/{userId}/emotionalStates/{emotionalStateId}
+     * @allow (create) User with UID 'user_abc' can create emotional state data under their profile.
+     * @allow (get, list, update, delete) User with UID 'user_abc' can read, list, update or delete their emotional state data.
+     * @deny (create) User with UID 'user_xyz' cannot create emotional state data under 'user_abc' profile.
+     * @deny (get, list, update, delete) User with UID 'user_xyz' cannot read, list, update or delete emotional state data under 'user_abc' profile (not the owner).
+     * @principle Enforces document ownership for all operations on emotional state data.
      */
-    match /users/{userId}/sessions/{sessionId} {
-      // Helper function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Helper function to check if the user is the owner of the document
+    match /users/{userId}/emotionalStates/{emotionalStateId} {
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      // Helper function to check if the user is the existing owner of the document
       function isExistingOwner(userId) {
-        return request.auth.uid == userId && resource.data != null;
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure intervention data for each user. Only the owner can create, read, update, or delete their interventions.
+     * @path /users/{userId}/interventions/{interventionId}
+     * @allow (create) User with UID 'user_abc' can create intervention data under their profile.
+     * @allow (get, list, update, delete) User with UID 'user_abc' can read, list, update, or delete their intervention data.
+     * @deny (create) User with UID 'user_xyz' cannot create intervention data under 'user_abc' profile.
+     * @deny (get, list, update, delete) User with UID 'user_xyz' cannot read, list, update or delete intervention data under 'user_abc' profile (not the owner).
+     * @principle Enforces document ownership for all operations on intervention data.
+     */
+    match /users/{userId}/interventions/{interventionId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isExistingOwner(userId);
-      allow delete: if isSignedIn() && isExistingOwner(userId);
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId)  && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure report data for each user. Only the owner can create, read, update, or delete their reports.
+     * @path /users/{userId}/reports/{reportId}
+     * @allow (create) User with UID 'user_abc' can create report data under their profile.
+     * @allow (get, list, update, delete) User with UID 'user_abc' can read, list, update, or delete their report data.
+     * @deny (create) User with UID 'user_xyz' cannot create report data under 'user_abc' profile.
+     * @deny (get, list, update, delete) User with UID 'user_xyz' cannot read, list, update or delete report data under 'user_abc' profile (not the owner).
+     * @principle Enforces document ownership for all operations on report data.
+     */
+    match /users/{userId}/reports/{reportId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId)  && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
     }
   }
 }
