@@ -36,7 +36,7 @@ export default function ProfilePage() {
             reader.onloadend = () => {
                 setAvatar(reader.result as string);
                 setAvatarHint('new avatar');
-                toast({ title: "Avatar ready to be saved." });
+                toast({ title: "Avatar ready to be be saved." });
             };
             reader.readAsDataURL(file);
         }

@@ -60,8 +60,7 @@ export default function RegisterPage() {
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, {
           email: user.email,
-          firstName: fullName.split(' ')[0] || '',
-          lastName: fullName.split(' ').slice(1).join(' ') || '',
+          name: fullName,
           missionId: missionId,
           role: role,
       }, { merge: true });
