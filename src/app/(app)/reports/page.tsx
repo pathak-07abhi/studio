@@ -28,10 +28,10 @@ import { format } from 'date-fns';
 
 type Report = {
   id: string;
-  timestamp: { toDate: () => Date };
+  timestamp: { toDate: () => Date } | null;
   reportData: string;
-  startDate: { toDate: () => Date };
-  endDate: { toDate: () => Date };
+  startDate: { toDate: () => Date } | null;
+  endDate: { toDate: () => Date } | null;
   status: string;
 };
 
@@ -107,20 +107,31 @@ export default function ReportsPage() {
                       {report.id.substring(0, 8)}...
                     </TableCell>
                     <TableCell>
-                      {format(report.timestamp.toDate(), 'yyyy-MM-dd HH:mm')}
+                      {report.timestamp
+                        ? format(report.timestamp.toDate(), 'yyyy-MM-dd HH:mm')
+                        : 'Pending...'}
                     </TableCell>
                     <TableCell>
-                      {format(report.startDate.toDate(), 'MMM d')} -{' '}
-                      {format(report.endDate.toDate(), 'MMM d, yyyy')}
+                      {report.startDate && report.endDate ? (
+                        <>
+                          {format(report.startDate.toDate(), 'MMM d')} -{' '}
+                          {format(report.endDate.toDate(), 'MMM d, yyyy')}
+                        </>
+                      ) : (
+                        'Pending...'
+                      )}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{report.status}</Badge>
+                      <Badge variant={report.timestamp ? 'secondary' : 'outline'}>
+                        {report.timestamp ? report.status : 'Saving...'}
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleDownload(report.reportData, report.id)}
+                        disabled={!report.timestamp}
                       >
                         <FileDown className="mr-2 h-4 w-4" />
                         Download
