@@ -41,6 +41,12 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!auth || !firestore) {
+        setError("Firebase is not initialized.");
+        return;
+    }
+
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -51,17 +57,14 @@ export default function RegisterPage() {
       });
       
       // Save user data to Firestore
-      if (firestore) {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        setDocumentNonBlocking(userDocRef, {
-            id: user.uid,
-            email: user.email,
-            firstName: fullName.split(' ')[0] || '',
-            lastName: fullName.split(' ').slice(1).join(' ') || '',
-            missionId,
-            role,
-        }, { merge: true });
-      }
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, {
+          email: user.email,
+          firstName: fullName.split(' ')[0] || '',
+          lastName: fullName.split(' ').slice(1).join(' ') || '',
+          missionId: missionId,
+          role: role,
+      }, { merge: true });
 
 
       toast({

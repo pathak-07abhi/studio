@@ -61,8 +61,11 @@ const RealtimeDataContext = createContext<RealtimeDataContextType | undefined>(u
 
 const HISTORY_LENGTH = 30; // Keep the last 30 data points
 
+const EMPTY_METRICS: Metrics = { primaryEmotion: null, stress: null, focus: null, mood: null, wellBeing: null, timestamp: null };
+
 export function RealtimeDataProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysisState] = useState<DetectEmotionOutput | null>(null);
+  const [latestMetrics, setLatestMetrics] = useState<Metrics>(EMPTY_METRICS);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
@@ -73,16 +76,29 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
     setAnalysisState(data);
 
     if (data && data.isFaceDetected && data.emotions && data.emotions.length > 0) {
-      const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score || 0;
+      const getScore = (label: string) => data.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
       
       const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress", "Stress"];
       
-      const stressScore = getScore("Anxiety") || getScore("Stress") || getScore("Emotional Distress");
+      const stressScore = getScore("Anxiety") || getScore("Emotional Distress") || getScore("Stress") || 0;
       const focusScore = 100 - stressScore;
       
       const negativeScores = data.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel));
       const avgNegativeScore = negativeScores.reduce((acc, e) => acc + e.score, 0) / (negativeScores.length || 1);
       const moodScore = (100 - avgNegativeScore) || 50;
+
+      const wellBeing = (100 - stressScore + moodScore) / 2;
+
+      const primaryEmotion = [...data.emotions].sort((a, b) => b.score - a.score)[0];
+
+      setLatestMetrics({
+        primaryEmotion,
+        stress: stressScore,
+        focus: focusScore,
+        mood: moodScore,
+        wellBeing,
+        timestamp: Date.now(),
+      });
       
       if (stressScore > 75 && Math.random() > 0.5) { // Add some randomness to avoid spamming
         setActivityFeed(prev => {
@@ -117,41 +133,15 @@ export function RealtimeDataProvider({ children }: { children: ReactNode }) {
           }, ...prev].slice(0, 15);
       });
 
-    } else if (data === null) {
+    } else {
       // Clear data when monitoring stops or if no face is detected
-      setHistory([]);
-      setSessionLog([]);
+      setLatestMetrics(EMPTY_METRICS);
+      if (data === null) {
+        setHistory([]);
+        setSessionLog([]);
+      }
     }
   }, []);
-
-  const latestMetrics = useMemo((): Metrics => {
-    if (!analysis || !analysis.isFaceDetected || !analysis.emotions || analysis.emotions.length === 0) {
-      return { primaryEmotion: null, stress: null, focus: null, mood: null, wellBeing: null, timestamp: null };
-    }
-    
-    const primaryEmotion = [...analysis.emotions].sort((a, b) => b.score - a.score)[0];
-    const getScore = (label: string) => analysis.emotions.find(e => e.label.toLowerCase() === label.toLowerCase())?.score;
-
-    const stress = getScore("Anxiety") || getScore("Emotional Distress") || getScore("Stress") || null;
-    const focus = stress ? 100 - stress : null;
-    
-    const negativeEmotions: EmotionLabel[] = ["Loneliness", "Homesickness", "Depression", "Anxiety", "Irritability", "Mood Swings", "Emotional Distress", "Stress"];
-    
-    const negativeScores = analysis.emotions.filter(e => negativeEmotions.includes(e.label as EmotionLabel));
-    const avgNegativeScore = negativeScores.reduce((acc, e) => acc + e.score, 0) / (negativeScores.length || 1);
-    const moodScore = (100 - avgNegativeScore) || 50;
-
-    const wellBeing = (100 - (stress ?? 0) + moodScore) / 2;
-
-    return {
-      primaryEmotion,
-      stress,
-      focus,
-      mood: moodScore,
-      wellBeing,
-      timestamp: Date.now(),
-    };
-  }, [analysis]);
   
   const recommendedInterventions = useMemo(() => {
     if (!latestMetrics.primaryEmotion || !latestMetrics.stress || latestMetrics.stress < 50) {

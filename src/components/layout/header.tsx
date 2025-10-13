@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Bell, LifeBuoy, LogOut, Settings, User, Menu, RadioTower, ShieldAlert, FileText, Video } from "lucide-react";
+import { Bell, LifeBuoy, LogOut, Settings, User, Menu } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Logo } from "@/components/icons/logo";
 import { cn } from "@/lib/utils";
@@ -62,6 +62,7 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
+      if (!auth) return;
       await signOut(auth);
       toast({
         title: "Logged Out",
@@ -207,7 +208,7 @@ export default function Header() {
             </Link>
             <SupportDialog />
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
               <ThemeToggle />
             </DropdownMenuItem>
             <DropdownMenuSeparator />
