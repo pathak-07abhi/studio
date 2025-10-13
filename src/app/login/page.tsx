@@ -68,7 +68,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <Card>
+      <Card className="animate-fade-in-up">
         <CardHeader>
           <CardTitle className="text-2xl bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
             Welcome Back
