@@ -11,8 +11,8 @@ type IconName = keyof typeof LucideIcons;
 const DynamicIcon = ({ name, ...props }: { name: string } & LucideIcons.LucideProps) => {
     const IconComponent = LucideIcons[name as IconName] as React.FC<LucideIcons.LucideProps>;
 
-    if (!IconComponent) {
-        // Fallback icon
+    if (!IconComponent || typeof IconComponent !== 'function') {
+        // Fallback icon if the name is invalid or not a component
         return <LucideIcons.AlertCircle {...props} />;
     }
 

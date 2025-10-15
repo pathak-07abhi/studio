@@ -53,7 +53,7 @@ export default function EmergencyButton() {
       title: "EMERGENCY PROTOCOL ACTIVATED",
       description: "User triggered a manual crisis alert. Ground team has been notified.",
       timestamp: Date.now(),
-      icon: "RadioTower",
+      icon: "ShieldAlert",
     };
 
     setActivityFeed((prev) => [newAlert, ...prev].slice(0, 10));
