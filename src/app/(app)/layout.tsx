@@ -29,7 +29,7 @@ export default function AppLayout({
           
           <footer className="pb-4 text-center text-sm text-muted-foreground">
             <p>
-              Copyright 2025 © Abhishesh Pathak All Right Reserved.
+              Copyright 2025 © Maitri All Right Reserved.
             </p>
           </footer>
           
