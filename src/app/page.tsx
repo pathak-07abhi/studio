@@ -92,7 +92,7 @@ export default function RootPage() {
               <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">for Deep Space Missions</span>
             </h1>
             <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl font-semibold">
-              Bitbybit provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
+              Maitri provides continuous psychological and physical well-being analysis for astronauts, ensuring mission success and crew health.
             </p>
             <div className="mt-10">
               <div className="btn-gradient-border inline-block">

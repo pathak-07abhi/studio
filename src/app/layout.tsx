@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
 
-const APP_NAME = "Bitbybit";
+const APP_NAME = "Maitri";
 const APP_DESCRIPTION = "AI-powered psychological and physical well-being assistant.";
 
 export const metadata: Metadata = {

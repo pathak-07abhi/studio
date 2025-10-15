@@ -68,7 +68,7 @@ export default function RegisterPage() {
 
       toast({
         title: "Account Created",
-        description: "Welcome to Bitbybit!",
+        description: "Welcome to Maitri!",
       });
 
       router.push("/dashboard");
@@ -88,7 +88,7 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-2xl">Create an Account</CardTitle>
           <CardDescription>
-            Enter your information to get started with Bitbybit.
+            Enter your information to get started with Maitri.
           </CardDescription>
         </CardHeader>
         <CardContent>

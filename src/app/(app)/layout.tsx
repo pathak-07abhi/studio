@@ -10,7 +10,7 @@ import { Github } from 'lucide-react';
 
 
 export const metadata: Metadata = {
-  title: "Bitbybit Dashboard",
+  title: "Maitri Dashboard",
   description: "AI-powered psychological and physical well-being assistant.",
 };
 

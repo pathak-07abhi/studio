@@ -18,7 +18,7 @@ export function Logo({ className, ...props }: React.SVGProps<SVGSVGElement>) {
         <path d="M2 12C2 8.23 5.79 5.06 10.4 4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
 
       </svg>
-      <span className="font-headline">Bitbybit</span>
+      <span className="font-headline">Maitri</span>
     </div>
   );
 }
